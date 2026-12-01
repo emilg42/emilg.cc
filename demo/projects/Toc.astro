@@ -1,0 +1,167 @@
+---
+/**
+ * "On this page": the headings of a post, with a marker that glides to the
+ * section you are reading. Clicking a heading jumps there and marks it right
+ * away; the marker then stays on it until you scroll yourself. Only shown
+ * when there are at least three headings.
+ */
+const { headings = [] } = Astro.props;
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{
+  items.length >= 3 && (
+    <nav class="toc" aria-label="On this page">
+      <p class="title">On this page</p>
+      <ol>
+        {items.map((heading) => (
+          <li class:list={{ sub: heading.depth === 3 }}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ol>
+      <span class="marker" aria-hidden="true" />
+    </nav>
+  )
+}
+
+<script>
+  import { spring } from '../../src/lib/spring.js';
+
+  const toc = document.querySelector('.toc');
+  if (toc) {
+    const list = toc.querySelector('ol');
+    const marker = toc.querySelector('.marker');
+    const links = [...toc.querySelectorAll('a')];
+    const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+
+    // the marker spans the active item, measured from the nav; no overshoot
+    const box = (link) => [list.offsetTop + link.parentElement.offsetTop, link.parentElement.offsetHeight];
+    const motion = spring({ mass: 1, tension: 260, friction: 34 }, [0, 0], ([y, h]) => {
+      marker.style.transform = `translateY(${y}px)`;
+      marker.style.height = `${h}px`;
+    });
+
+    let active = null;
+    const mark = (link) => {
+      if (link === active) return;
+      const first = !active;
+      active = link;
+      links.forEach((other) => {
+        other.classList.toggle('active', other === link);
+        if (other === link) other.setAttribute('aria-current', 'location');
+        else other.removeAttribute('aria-current');
+      });
+      marker.classList.toggle('visible', !!link);
+      if (link) first ? motion.set(box(link)) : motion.to(box(link));
+    };
+
+    // reading position: the last heading above the upper third (the last one at the very bottom)
+    const spy = () => {
+      const line = innerHeight * 0.35;
+      let current = null;
+      targets.forEach((heading, i) => {
+        if (heading && heading.getBoundingClientRect().top <= line) current = links[i];
+      });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = links.at(-1);
+      mark(current);
+    };
+
+    // a click marks its heading at once; the jump's own scrolling doesn't move the marker
+    let jumping = false;
+    let settle = 0;
+    const settled = () => (jumping = false);
+    links.forEach((link) =>
+      link.addEventListener('click', () => {
+        mark(link);
+        jumping = true;
+        clearTimeout(settle);
+        settle = setTimeout(settled, 900); // in case the page doesn't need to scroll
+      }),
+    );
+
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (jumping) {
+        clearTimeout(settle);
+        settle = setTimeout(settled, 160);
+        return;
+      }
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        spy();
+      });
+    }, { passive: true });
+    addEventListener('resize', () => active && motion.set(box(active)));
+    document.fonts.ready.then(() => active && motion.set(box(active)));
+    spy();
+  }
+</script>
+
+<style>
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 40px);
+  }
+
+  .title {
+    margin-bottom: 14px;
+    font: 600 15px var(--font-display);
+  }
+
+  /* the line, 1px; the marker, 3px, centered on it */
+  ol {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    list-style: none;
+  }
+
+  ol::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .marker {
+    position: absolute;
+    top: 0;
+    left: -1px;
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(var(--hover-1), var(--hover-3));
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+
+  .marker.visible {
+    opacity: 1;
+  }
+
+  a {
+    display: block;
+    padding: 5px 0 5px 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .sub a {
+    padding-left: 28px;
+    font-size: 13.5px;
+  }
+
+  a:hover,
+  a.active {
+    color: var(--primary-text-color);
+  }
+</style>

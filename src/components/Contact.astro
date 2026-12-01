@@ -44,9 +44,11 @@ import { contact, links } from '../content.js';
     color: var(--muted);
   }
 
+  /* the rows are clipped to the card, so their hover background follows its round corners */
   .card {
     display: grid;
     margin-top: 44px;
+    overflow: hidden;
     text-align: left;
   }
 

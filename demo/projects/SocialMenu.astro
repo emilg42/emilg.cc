@@ -1,0 +1,95 @@
+---
+/**
+ * List of socials, rendered at the bottom left of the page: GitHub, X,
+ * LinkedIn and mail. On hover an icon lifts a little and fades into the brand
+ * gradient. The link itself stays put, so the hover never flickers at its
+ * lower edge. GitHub, LinkedIn and mail are Feather icons; the X logo is
+ * drawn to match (see brands.js).
+ */
+import GitHubIcon from '../../src/assets/icons/github.svg';
+import MailIcon from '../../src/assets/icons/mail.svg';
+import Brand from './Brand.astro';
+import { linkedin } from './lib.js';
+
+const socials = [
+  { Icon: GitHubIcon, name: 'github', url: 'https://www.github.com/emilg42' },
+  { brand: 'x', name: 'x', url: 'https://x.com/emilg42' },
+  { brand: 'in', name: 'linkedin', url: linkedin },
+  { Icon: MailIcon, name: 'mail', url: 'mailto:contact@emilg.cc' },
+];
+---
+
+<div class="container">
+  {socials.map(({ Icon, brand, name, url }) => (
+    <a href={url} target="_blank" aria-label={name} data-umami-event="social-click" data-umami-event-network={name}>
+      <div class="button">
+        {brand ? (
+          <>
+            <Brand set={brand} />
+            <Brand set={brand} class="hot" />
+          </>
+        ) : (
+          <>
+            <Icon />
+            <Icon class="hot" aria-hidden="true" />
+          </>
+        )}
+      </div>
+    </a>
+  ))}
+
+  <div class="divider"></div>
+</div>
+
+<style>
+  .container {
+    position: fixed;
+    bottom: 0;
+    left: 30px;
+    width: 40px;
+    z-index: 10;
+    text-align: center;
+  }
+
+  a {
+    display: block;
+  }
+
+  /* two copies of the icon: the gray one, and a gradient one that fades in */
+  .button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: 5px 0;
+    color: var(--primary-border-color);
+    transition: transform 0.2s ease-out;
+  }
+
+  .button :global(svg) {
+    grid-area: 1 / 1;
+  }
+
+  .button :global(.hot) {
+    stroke: url(#hover-gradient);
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+  }
+
+  a:hover .button {
+    transform: translateY(-2px);
+  }
+
+  a:hover :global(.hot) {
+    opacity: 1;
+  }
+
+  .divider {
+    display: inline-block;
+    width: 2px;
+    height: 100px;
+    margin: 12px 0 12px;
+    border-radius: 20px;
+    background-color: var(--primary-border-color);
+  }
+</style>

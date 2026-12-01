@@ -1,0 +1,59 @@
+---
+/**
+ * SVG Button, which scrolls back to the page header. On hover the arrow lifts
+ * a little and fades into the brand gradient; the button itself stays put, so
+ * the hover never flickers at its lower edge.
+ */
+import ArrowIcon from '../../src/assets/icons/arrow.svg';
+---
+
+<div class="scroll-button" hidden data-umami-event="scroll-top-click">
+  <ArrowIcon />
+  <ArrowIcon class="hot" aria-hidden="true" />
+</div>
+
+<script>
+  const THRESHOLD = 100;
+  const button = document.querySelector('.scroll-button');
+
+  const updateScroll = () => (button.hidden = window.scrollY < THRESHOLD);
+  updateScroll();
+  window.addEventListener('scroll', updateScroll);
+
+  button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+
+<style>
+  .scroll-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: grid;
+    color: var(--primary-border-color);
+    cursor: pointer;
+  }
+
+  .scroll-button[hidden] {
+    display: none;
+  }
+
+  .scroll-button :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      transform 0.2s ease-out,
+      opacity 0.25s ease-out;
+  }
+
+  .scroll-button :global(.hot) {
+    stroke: url(#hover-gradient);
+    opacity: 0;
+  }
+
+  .scroll-button:hover :global(svg) {
+    transform: translateY(-2px);
+  }
+
+  .scroll-button:hover :global(.hot) {
+    opacity: 1;
+  }
+</style>

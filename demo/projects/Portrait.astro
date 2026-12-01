@@ -1,0 +1,412 @@
+---
+/**
+ * The hero photo on a field of dots that fades out around it. The photo is a
+ * link to the CV: on hover a small file tab slides out from under it (always
+ * out on touch screens). Moving the pointer over the photo leans it a little
+ * toward the pointer and sends soft ripples through the dots from where the
+ * pointer is; when the pointer rests, the photo settles flat again. A leaning
+ * picture is always drawn a little soft by the browser, so flat at rest keeps
+ * it sharp. Around the photo, the dots slide out of the pointer's way as on
+ * the projects page. Time-based, so it runs the same at 60 or 120 frames a
+ * second. The dots are a CSS pattern; with JavaScript (and motion allowed) a
+ * canvas draws them, only while something moves. The photo is served sharper
+ * than Astro's default (quality 90, up to 3×).
+ */
+import { Image } from 'astro:assets';
+import Icon from '../start/Icon.astro';
+import photo from '../../src/assets/photo.png';
+import { cv } from './lib.js';
+---
+
+<figure class="portrait">
+  <span class="field" aria-hidden="true"></span>
+  <canvas class="dots" aria-hidden="true"></canvas>
+  <a class="frame" href={cv} target="_blank" rel="noopener" aria-label="Open my CV" data-umami-event="cv-click">
+    <Image
+      src={photo}
+      alt="Portrait of Emil"
+      widths={[320, 640, 960]}
+      sizes="(max-width: 900px) 280px, 320px"
+      quality={90}
+      loading="eager"
+      draggable="false"
+    />
+    <span class="tab" aria-hidden="true"><Icon name="file" size={13} /> cv.pdf <Icon name="arrow-up-right" size={13} /></span>
+  </a>
+</figure>
+
+<script>
+  const STEP = 20; // grid, as in the CSS pattern
+  const DOT = 1.35; // dot radius
+  const SPREAD = 1.68; // the field is 168% of the photo (inset: -34%)
+  const CORNER = 20; // the photo's corner radius
+  const TEAL = 'rgb(65 160 174)';
+
+  // a ripple: a soft ring running out from where the pointer is
+  const DURATION = 1150; // ms
+  const RANGE = 125; // how far it runs, px
+  const WIDTH = 14; // how thick the ring is, px
+  const PUSH = 0.8; // how far one ripple nudges the dots, px
+  const MOST = 1.7; // and several together, at most
+  const EVERY = 120; // while the pointer moves: a new ripple at most this often, ms
+  const APART = 28; // and only after it has moved this far, px
+
+  // around the photo the dots slide out of the pointer's way, as on the projects page
+  const REACH = 100; // how far the pointer pushes, px
+  const REPEL = 4.5; // how far a dot moves at most, px
+
+  // the lean: toward the pointer while it moves, flat again once it rests
+  const TILT = 2.5; // degrees at the photo's edge
+  const FOLLOW = 14; // how quickly it follows the pointer (1/s)
+  const SETTLE = 6; // how gently it settles flat when the pointer rests (about a second)
+  const LEAVE = 7; // and when the pointer leaves
+  const REST = 380; // ms without movement before it settles
+
+  const setup = (portrait) => {
+    const canvas = portrait.querySelector('.dots');
+    const frame = portrait.querySelector('.frame');
+    const ctx = canvas.getContext('2d');
+    let dots = [];
+    let size = 0;
+    let dpr = 1;
+    let color = '';
+    let raf = 0;
+    let clock = 0; // time of the last frame, 0 while nothing moves
+    let pointer = null; // where the pointer is over the dots (not over the photo)
+    const waves = []; // { start, x, y, from }
+    let last = { time: 0, x: 0, y: 0 };
+
+    const layout = () => {
+      size = canvas.clientWidth;
+      dpr = devicePixelRatio || 1;
+      canvas.width = canvas.height = Math.round(size * dpr);
+      const c = size / 2;
+      const inner = size / SPREAD / 2 - CORNER;
+      const n = Math.floor(c / STEP);
+      dots = [];
+      for (let j = -n; j <= n; j++) {
+        for (let i = -n; i <= n; i++) {
+          const x = i * STEP;
+          const y = j * STEP;
+          const r = Math.hypot(x, y) / c;
+          const fade = r <= 0.5 ? 1 : Math.max(0, (1 - r) * 2); // the CSS mask
+          const qx = Math.sign(x) * Math.max(Math.abs(x) - inner, 0);
+          const qy = Math.sign(y) * Math.max(Math.abs(y) - inner, 0);
+          const edge = Math.hypot(qx, qy) - CORNER; // distance to the photo's outline
+          if (fade > 0 && edge > -8) dots.push({ x: c + x, y: c + y, fade, dx: 0, dy: 0, rx: 0, ry: 0, glow: 0 });
+        }
+      }
+      color = getComputedStyle(portrait).getPropertyValue('--dot').trim();
+      draw();
+    };
+
+    const draw = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+      for (const lit of [false, true]) {
+        ctx.fillStyle = lit ? TEAL : color;
+        for (const d of dots) {
+          ctx.globalAlpha = lit ? d.fade * d.glow : d.fade;
+          if (ctx.globalAlpha < 0.01) continue;
+          ctx.beginPath();
+          ctx.arc(d.x + d.dx, d.y + d.dy, lit ? DOT + 0.25 : DOT, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    // one loop moves the dots. Ripples: each runs out from its own centre, fast at first, then slowing and
+    // fading; they add up. Repel: each dot eases toward where the pointer pushes it. It stops when all rest
+    const step = (now) => {
+      const dt = Math.min(48, now - (clock || now - 16));
+      clock = now;
+      const k = 1 - Math.exp(-dt / 200); // eases in slowly, so the dots react gently
+      while (waves.length && now - waves[0].start > DURATION) waves.shift();
+      const rings = waves.map((wave) => {
+        const t = (now - wave.start) / DURATION;
+        return { x: wave.x, y: wave.y, front: wave.from + (1 - (1 - t) ** 2.2) * RANGE, fade: (1 - t) ** 1.1 };
+      });
+      let moving = waves.length > 0;
+      for (const d of dots) {
+        let dx = 0;
+        let dy = 0;
+        let glow = 0;
+        for (const ring of rings) {
+          const vx = d.x - ring.x;
+          const vy = d.y - ring.y;
+          const far = Math.hypot(vx, vy) || 1;
+          const push = Math.exp(-(((far - ring.front) / WIDTH) ** 2)) * ring.fade;
+          dx += (vx / far) * push;
+          dy += (vy / far) * push;
+          glow += push;
+        }
+        const scale = PUSH * Math.min(1, MOST / (PUSH * Math.hypot(dx, dy) || 1));
+
+        let tx = 0;
+        let ty = 0;
+        if (pointer) {
+          const px = d.x - pointer.x;
+          const py = d.y - pointer.y;
+          const dist = Math.hypot(px, py);
+          if (dist > 0 && dist < REACH) {
+            const push = REPEL * (1 - dist / REACH) ** 2;
+            tx = (px / dist) * push;
+            ty = (py / dist) * push;
+          }
+        }
+        d.rx += (tx - d.rx) * k;
+        d.ry += (ty - d.ry) * k;
+        if (Math.abs(tx - d.rx) + Math.abs(ty - d.ry) > 0.02) moving = true;
+        else {
+          d.rx = tx;
+          d.ry = ty;
+        }
+
+        d.dx = dx * scale + d.rx;
+        d.dy = dy * scale + d.ry;
+        d.glow = Math.min(glow * 0.17, 0.34);
+      }
+      draw();
+      raf = moving ? requestAnimationFrame(step) : 0;
+      if (!raf) clock = 0;
+    };
+
+    // a ripple from the pointer. It starts at the photo's edge nearest to the pointer, so it shows at once
+    // on that side and reaches the others later (or not at all): the dots answer where the pointer is
+    const ripple = (event, entering) => {
+      const now = performance.now();
+      const box = canvas.getBoundingClientRect();
+      if (!box.width) return;
+      const x = event.clientX - box.left;
+      const y = event.clientY - box.top;
+      if (now - last.time < (entering ? 250 : EVERY) || (!entering && Math.hypot(x - last.x, y - last.y) < APART)) return;
+      last = { time: now, x, y };
+      const half = size / SPREAD / 2;
+      const inside = half - Math.max(Math.abs(x - size / 2), Math.abs(y - size / 2));
+      waves.push({ start: now, x, y, from: Math.max(0, inside) - 12 });
+      if (waves.length > 6) waves.shift();
+      raf ||= requestAnimationFrame(step);
+    };
+
+    // the lean, on a critically damped spring: no overshoot, and a new aim just bends the motion
+    const lean = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, speed: FOLLOW, raf: 0, last: 0 };
+    const move = (now) => {
+      const dt = Math.min(0.05, (now - lean.last) / 1000);
+      lean.last = now;
+      lean.vx += (lean.speed * lean.speed * (lean.tx - lean.x) - 2 * lean.speed * lean.vx) * dt;
+      lean.vy += (lean.speed * lean.speed * (lean.ty - lean.y) - 2 * lean.speed * lean.vy) * dt;
+      lean.x += lean.vx * dt;
+      lean.y += lean.vy * dt;
+      // close enough to snap: the last hundredth of a lean (a fortieth of a degree) cannot be seen
+      const there = Math.abs(lean.tx - lean.x) < 0.012 && Math.abs(lean.ty - lean.y) < 0.012 && Math.abs(lean.vx) < 0.06 && Math.abs(lean.vy) < 0.06;
+      if (there) Object.assign(lean, { x: lean.tx, y: lean.ty, vx: 0, vy: 0 });
+      // flat again: no transform at all, so the photo is drawn as sharp as ever
+      frame.style.transform =
+        !lean.x && !lean.y ? '' : `perspective(1000px) rotateX(${(-lean.y * TILT).toFixed(3)}deg) rotateY(${(lean.x * TILT).toFixed(3)}deg)`;
+      lean.raf = there ? 0 : requestAnimationFrame(move);
+    };
+    const aim = (x, y, speed) => {
+      Object.assign(lean, { tx: x, ty: y, speed });
+      if (lean.raf) return;
+      lean.last = performance.now();
+      lean.raf = requestAnimationFrame(move);
+    };
+    const unit = (value) => Math.max(-1, Math.min(1, value * 2 - 1));
+    let idle = 0;
+
+    // the figure stays put while the photo leans, so it is what the pointer is read against
+    portrait.addEventListener('pointerenter', (event) => ripple(event, true));
+    portrait.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      ripple(event);
+      const box = portrait.getBoundingClientRect();
+      aim(unit((event.clientX - box.left) / box.width), unit((event.clientY - box.top) / box.height), FOLLOW);
+      clearTimeout(idle);
+      idle = setTimeout(() => aim(0, 0, SETTLE), REST);
+    });
+    portrait.addEventListener('pointerleave', () => {
+      clearTimeout(idle);
+      aim(0, 0, LEAVE);
+    });
+
+    // the repel: only over the dots; on the photo (or its tab) they come to rest and ripples answer instead
+    addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType === 'touch') return;
+        const box = canvas.getBoundingClientRect();
+        const over =
+          !portrait.contains(event.target) &&
+          event.clientX >= box.left &&
+          event.clientX <= box.right &&
+          event.clientY >= box.top &&
+          event.clientY <= box.bottom;
+        if (!over && !pointer) return;
+        pointer = over ? { x: event.clientX - box.left, y: event.clientY - box.top } : null;
+        raf ||= requestAnimationFrame(step);
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener('pointerleave', () => {
+      if (!pointer) return;
+      pointer = null;
+      raf ||= requestAnimationFrame(step);
+    });
+
+    new MutationObserver(() => {
+      color = getComputedStyle(portrait).getPropertyValue('--dot').trim();
+      draw();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new ResizeObserver(layout).observe(canvas);
+  };
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.portrait').forEach((portrait) => {
+      portrait.classList.add('live');
+      setup(portrait);
+    });
+  }
+</script>
+
+<style>
+  .portrait {
+    --ring: rgb(136 146 176 / 0.18);
+    --dot: rgb(136 146 176 / 0.36);
+    --shadow: 0 30px 60px -28px rgb(0 0 0 / 0.6);
+    --shadow-up: 0 32px 62px -28px rgb(0 0 0 / 0.62);
+    position: relative;
+    isolation: isolate;
+    width: min(320px, 28vw);
+    margin: 0;
+  }
+
+  :global([data-theme='light']) .portrait {
+    --ring: rgb(54 53 55 / 0.12);
+    --dot: rgb(54 53 55 / 0.3);
+    --shadow: 0 30px 60px -30px rgb(0 0 0 / 0.35);
+    --shadow-up: 0 32px 62px -30px rgb(0 0 0 / 0.37);
+  }
+
+  /* the photo link. The script leans it every frame, so no transition on its transform */
+  .frame {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    border-radius: 20px;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .frame:focus-visible {
+    outline: 2px solid var(--hover-2);
+    outline-offset: 4px;
+  }
+
+  .portrait:hover .frame {
+    box-shadow: var(--shadow-up);
+  }
+
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--ring);
+    pointer-events: none;
+  }
+
+  .frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+    -webkit-user-drag: none;
+  }
+
+  /* the CV button: a file tab that slides out from under the photo on hover or keyboard
+     focus (always out on touch screens) and stays out while the pointer is on it */
+  .tab {
+    position: absolute;
+    top: 100%;
+    right: 26px;
+    z-index: -1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: -8px;
+    padding: 15px 12px 7px;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 11px 11px;
+    font: 12px var(--font-mono);
+    color: var(--primary-text-color);
+    background: var(--primary-bg-color);
+    opacity: 0;
+    transform: translateY(-100%);
+    transition:
+      opacity 0.22s ease-out,
+      transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* an unseen margin around the tab, so it is easy to reach and to click */
+  .tab::before {
+    content: '';
+    position: absolute;
+    inset: -6px -18px -18px;
+  }
+
+  .portrait:hover .tab,
+  .frame:focus-visible .tab {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: none) {
+    .tab {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .field,
+  .dots {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .field {
+    inset: -34%;
+    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.7px);
+    background-position: center;
+    background-size: 20px 20px;
+    mask-image: radial-gradient(closest-side, black 50%, transparent);
+    -webkit-mask-image: radial-gradient(closest-side, black 50%, transparent);
+  }
+
+  .dots {
+    top: -34%;
+    left: -34%;
+    display: none;
+    width: 168%;
+    height: 168%;
+  }
+
+  .live .dots {
+    display: block;
+  }
+
+  .live .field {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .portrait {
+      width: min(280px, 72vw);
+    }
+  }
+</style>

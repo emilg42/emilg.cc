@@ -218,6 +218,7 @@ const { title } = Astro.props;
 
   /* buttons: solid in the text color, or an outline */
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -235,6 +236,14 @@ const { title } = Astro.props;
 
   .btn:hover {
     transform: translateY(-2px);
+  }
+
+  /* the lift moves the button away from a pointer resting on its lower edge;
+     this strip under it keeps the hover, so the button never flickers there */
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 -4px;
   }
 
   .btn.solid {

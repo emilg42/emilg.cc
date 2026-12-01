@@ -1,0 +1,138 @@
+---
+/**
+ * Demo only: a switcher pinned to the bottom for trying options live. Each
+ * group sets data-<key> on <html> (CSS and scripts react to it); the choice
+ * is kept in the address (?key=n) and remembered across pages.
+ *   groups: [{ key: 'list', label: 'list', names: ['Rows', 'Spotlight', 'Terminal'] }]
+ * Put it first in the page, so a choice applies before anything is drawn.
+ *   quiet: only apply the choices made elsewhere, without showing the switcher
+ */
+const { groups = [], quiet = false } = Astro.props;
+const keys = groups.map((group) => [group.key, group.names.length]);
+---
+
+<script is:inline define:vars={{ keys }}>
+  const params = new URLSearchParams(location.search);
+  for (const [key, count] of keys) {
+    let value = params.get(key);
+    try {
+      value ??= localStorage.getItem(`demo-${key}`);
+    } catch {}
+    if (!(value >= 1 && value <= count)) value = '1';
+    document.documentElement.dataset[key] = value;
+    try {
+      localStorage.setItem(`demo-${key}`, value);
+    } catch {}
+  }
+</script>
+
+{!quiet && (
+<nav class="options" aria-label="Demo options">
+  {groups.map((group) => (
+    <div class="group" data-key={group.key}>
+      <span class="label">{group.label}</span>
+      {group.names.map((name, i) => (
+        <button type="button" data-value={i + 1} title={name}>
+          {i + 1}
+        </button>
+      ))}
+      <span class="name"></span>
+    </div>
+  ))}
+</nav>
+)}
+
+<script>
+  document.querySelectorAll('.options .group').forEach((group) => {
+    const key = group.dataset.key;
+    const buttons = [...group.querySelectorAll('button')];
+    const name = group.querySelector('.name');
+    const show = () => {
+      const value = document.documentElement.dataset[key];
+      buttons.forEach((button) => button.classList.toggle('current', button.dataset.value === value));
+      name.textContent = buttons.find((button) => button.dataset.value === value)?.title ?? '';
+    };
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        document.documentElement.dataset[key] = button.dataset.value;
+        try {
+          localStorage.setItem(`demo-${key}`, button.dataset.value);
+        } catch {}
+        const url = new URL(location.href);
+        url.searchParams.set(key, button.dataset.value);
+        history.replaceState(null, '', url);
+        show();
+      }),
+    );
+    show();
+  });
+</script>
+
+<style>
+  .options {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 6px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform: translateX(-50%);
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .group + .group {
+    padding-left: 6px;
+    border-left: 1px solid var(--line);
+  }
+
+  .label,
+  .name,
+  button {
+    padding: 6px 11px;
+    border: 0;
+    border-radius: 999px;
+    font: 12px var(--font-mono);
+    color: var(--primary-text-color);
+    background: none;
+  }
+
+  .label {
+    color: var(--muted);
+  }
+
+  .name {
+    min-width: 5.5em;
+    color: var(--blend-3-theme-color);
+    white-space: nowrap;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button.current {
+    color: #0f1a17;
+    background: var(--gradient);
+  }
+
+  @media (max-width: 560px) {
+    .name {
+      display: none;
+    }
+  }
+</style>
