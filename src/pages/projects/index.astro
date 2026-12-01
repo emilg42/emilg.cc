@@ -1,0 +1,172 @@
+---
+/**
+ * All projects (and the odd article), newest first, filterable by tag:
+ * /projects?filter=C. Without JavaScript the list simply shows everything.
+ */
+import Layout from '../../layouts/Layout.astro';
+import Footer from '../../components/Footer.astro';
+import SocialMenu from '../../components/SocialMenu.astro';
+import ScrollButton from '../../components/ScrollButton.astro';
+import Header from '../../components/Header.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Card from '../../components/Card.astro';
+import DotField from '../../components/DotField.astro';
+import { getEntries, tagsOf } from '../../lib/projects.js';
+
+const entries = await getEntries();
+const tags = tagsOf(entries);
+const count = (kind) => entries.filter((entry) => entry.data.kind === kind).length;
+const projects = count('project');
+const articles = count('article');
+---
+
+<Layout title="Projects · emilg.cc" description="Things I've built, how they work and what I learned.">
+  <Header current="projects" search />
+  <main class="page">
+    <DotField />
+    <div class="wrap narrow">
+      <Crumbs />
+      <h1>Projects</h1>
+      <p class="intro">Things I've built, how they work and what I learned. Now and then an article.</p>
+      <p class="count">
+        {projects} projects{articles > 0 && ` · ${articles} ${articles === 1 ? 'article' : 'articles'}`}
+      </p>
+
+      <div class="filters" role="group" aria-label="Filter by tag">
+        <a class="chip" href="/projects" data-filter="" aria-pressed="true">All</a>
+        {tags.map((tag) => (
+          <a class="chip" href={`/projects?filter=${encodeURIComponent(tag)}`} data-filter={tag.toLowerCase()} aria-pressed="false">
+            {tag}
+          </a>
+        ))}
+      </div>
+
+      <ol class="list">
+        {entries.map((entry) => (
+          <li>
+            <Card entry={entry} />
+          </li>
+        ))}
+      </ol>
+      <p class="empty" hidden>Nothing tagged “<span></span>” yet.</p>
+    </div>
+  </main>
+  <Footer />
+  <div class="socials">
+    <SocialMenu />
+  </div>
+  <ScrollButton />
+</Layout>
+
+<script>
+  const chips = [...document.querySelectorAll('.filters .chip')];
+  const items = [...document.querySelectorAll('.list > li')];
+  const empty = document.querySelector('.empty');
+
+  const apply = (filter) => {
+    const key = filter.toLowerCase();
+    chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filter === key)));
+    let shown = 0;
+    items.forEach((item) => {
+      const tags = item.querySelector('[data-tags]').dataset.tags.split('|');
+      item.hidden = !!key && !tags.includes(key);
+      if (!item.hidden) shown++;
+    });
+    empty.hidden = shown > 0;
+    empty.querySelector('span').textContent = filter;
+  };
+
+  chips.forEach((chip) =>
+    chip.addEventListener('click', (event) => {
+      event.preventDefault();
+      const filter = chip.dataset.filter;
+      history.replaceState(null, '', filter ? `?filter=${encodeURIComponent(chip.textContent.trim())}` : location.pathname);
+      apply(filter);
+    }),
+  );
+
+  apply(new URLSearchParams(location.search).get('filter') ?? '');
+
+</script>
+
+<style>
+  .page {
+    position: relative;
+    padding: calc(var(--header-h) + 56px) 0 120px;
+  }
+
+  .narrow {
+    position: relative;
+    max-width: 760px;
+  }
+
+  h1 {
+    margin-top: 28px;
+    font-size: clamp(40px, 6vw, 60px);
+    letter-spacing: -0.035em;
+  }
+
+  .intro {
+    max-width: 34em;
+    margin-top: 16px;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .count {
+    margin-top: 14px;
+    font: 13px var(--font-mono);
+    color: var(--blend-3-theme-color);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 40px 0 32px;
+  }
+
+  .chip {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 13px var(--font-mono);
+    color: var(--muted);
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  .chip:hover {
+    border-color: color-mix(in srgb, var(--primary-text-color) 35%, transparent);
+    color: var(--primary-text-color);
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: rgb(65 160 174 / 0.5);
+    color: var(--blend-3-theme-color);
+    background: rgb(65 160 174 / 0.12);
+  }
+
+  .list {
+    display: grid;
+    gap: 16px;
+    list-style: none;
+  }
+
+  /* the side links would crowd small screens */
+  @media (max-width: 760px) {
+    .socials {
+      display: none;
+    }
+  }
+
+  .empty {
+    padding: 40px 0;
+    font: 14px var(--font-mono);
+    color: var(--muted);
+  }
+</style>

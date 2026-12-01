@@ -1,5 +1,5 @@
 ---
-const { title } = Astro.props;
+const { title, description } = Astro.props;
 ---
 
 <html lang="en">
@@ -7,6 +7,7 @@ const { title } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
+    {description && <meta name="description" content={description} />}
 
     {/* icons */}
     <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
@@ -24,6 +25,14 @@ const { title } = Astro.props;
     {/* lets styles wait for scripts (fade-ins, typing) only when scripts run */}
     <script is:inline>
       document.documentElement.classList.add('js');
+    </script>
+
+    {/* the theme picked on an earlier page, before anything is drawn */}
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
     </script>
 
     {/* visitor stats: Umami (cookieless, no banner), built site on emilg.cc only */}
@@ -86,11 +95,17 @@ const { title } = Astro.props;
 
     /* surfaces */
     --header-h: 72px;
-    --header-bg: rgb(29 30 37 / 0.78);
+    --header-bg: rgb(29 30 37 / 0.86);
     --line: rgb(136 146 176 / 0.16);
     --card: rgb(255 255 255 / 0.03);
     --muted: color-mix(in srgb, var(--primary-text-color) 66%, var(--secondary-bg-color));
     --gradient: linear-gradient(90deg, #3d8fb0, #41a7a8 35%, #46bb93 65%, #8fcb76);
+
+    /* hovers: the blue-to-teal part of the gradient, softened toward the text colour */
+    --hover-1: color-mix(in srgb, #3d8fb0 70%, var(--primary-text-color));
+    --hover-2: color-mix(in srgb, #41a7a8 70%, var(--primary-text-color));
+    --hover-3: color-mix(in srgb, #46bb93 70%, var(--primary-text-color));
+    --gradient-hover: linear-gradient(90deg, var(--hover-1), var(--hover-2) 55%, var(--hover-3));
   }
 
   /* light theme, toggled via <html data-theme="light"> */
@@ -101,7 +116,7 @@ const { title } = Astro.props;
     --secondary-bg-color: #f2eded;
     --tertiary-bg-color: #ccc8c8;
 
-    --header-bg: rgb(242 237 237 / 0.82);
+    --header-bg: rgb(242 237 237 / 0.88);
     --line: rgb(54 53 55 / 0.1);
     --card: rgb(255 255 255 / 0.75);
   }

@@ -1,38 +1,74 @@
 ---
 /**
- * Fixed header: transparent at the top, frosted once the page scrolls. The
- * links scroll smoothly to their sections; the spring indicator follows the
- * section in view (and the pointer while hovering). Below 860px the links move
- * into a menu.
+ * The site header, as on the start page: links in the middle with the spring
+ * indicator. Once the page scrolls it floats: a long rounded, frosted bar with
+ * some air around it, which opens out from behind the links; above it the page
+ * fades into the background. At the top of the start page the header is clear;
+ * on other pages it always floats. Below 860px the links move into a menu.
+ *   home:    on the start page the links scroll to their sections and the
+ *            indicator follows the section in view
+ *   current: elsewhere, the link to mark ("projects"); the links lead back to
+ *            the start page, "Projects" to the projects page
+ *   search:  adds the search button and palette (⌘K), for the projects pages
  */
 import Logo from './Logo.astro';
 // alternative logo: "~/emilg.cc" with a retyping cursor — swap it in for the line above
 // import Logo from './PromptLogo.astro';
-import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
+import ThemeButton from './ThemeButton.astro';
+import CommandMenu from './CommandMenu.astro';
 import { sections } from '../content.js';
+
+const { home = false, current, search = false } = Astro.props;
+const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${id}`);
 ---
 
-<header class="site-header">
+<header class:list={['site-header', { scrolled: !home }]} data-home={home || undefined}>
   <div class="bar">
     <Logo />
     <nav class="links" aria-label="Sections">
       <span class="indicator"></span>
       {sections.map(({ id, label }) => (
-        <a href={`#${id}`} data-umami-event="nav-click" data-umami-event-item={label}>{label}</a>
+        <a
+          href={href(id)}
+          class:list={{ current: id === current }}
+          aria-current={id === current ? 'page' : undefined}
+          data-umami-event="nav-click"
+          data-umami-event-item={label}
+        >
+          {label}
+        </a>
       ))}
     </nav>
     <div class="actions">
-      <ThemeToggle />
+      {search && (
+        <button class="search" type="button" data-command aria-label="Search" title="Search">
+          <Icon name="search" size={15} />
+          <kbd>⌘K</kbd>
+        </button>
+      )}
+      <ThemeButton />
       <button class="menu-button" type="button" aria-label="Menu" aria-expanded="false">
         <Icon name="menu" size={22} />
       </button>
     </div>
   </div>
   <nav class="menu" aria-label="Sections">
-    {sections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+    {sections.map(({ id, label }) => <a href={href(id)}>{label}</a>)}
   </nav>
 </header>
+{search && <CommandMenu />}
+
+<!-- the soft brand gradient for icons on hover (stroke: url(#hover-gradient)) -->
+<svg class="gradient-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="hover-gradient" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
+      <stop offset="0" class="stop-1"></stop>
+      <stop offset="0.55" class="stop-2"></stop>
+      <stop offset="1" class="stop-3"></stop>
+    </linearGradient>
+  </defs>
+</svg>
 
 <script>
   import { spring } from '../lib/spring.js';
@@ -41,7 +77,8 @@ import { sections } from '../content.js';
   const nav = header.querySelector('.links');
   const indicator = nav.querySelector('.indicator');
   const links = [...nav.querySelectorAll('a')];
-  const targets = links.map((link) => document.querySelector(link.getAttribute('href')));
+  const home = header.hasAttribute('data-home');
+  const targets = home ? links.map((link) => document.querySelector(link.getAttribute('href'))) : [];
 
   // indicator: springs between links, fades out when no section is active
   const metrics = (el) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight];
@@ -49,7 +86,7 @@ import { sections } from '../content.js';
     Object.assign(indicator.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
   }, { progress: true });
 
-  let active = null;
+  let active = links.find((link) => link.classList.contains('current')) ?? null;
   let hovered = null;
 
   const show = (link) => {
@@ -59,9 +96,10 @@ import { sections } from '../content.js';
     indicator.classList.add('visible');
   };
 
-  // the active section is the last one whose top passed the upper third
+  // frosted once scrolled; on the start page the active section is the last one whose top passed the upper third
   const spy = () => {
-    header.classList.toggle('scrolled', scrollY > 8);
+    header.classList.toggle('scrolled', !home || scrollY > 8);
+    if (!home) return;
     const line = innerHeight * 0.35;
     let current = null;
     targets.forEach((section, i) => {
@@ -99,6 +137,11 @@ import { sections } from '../content.js';
   addEventListener('resize', realign);
   document.fonts.ready.then(realign);
   spy();
+  show(active);
+
+  // ⌘K on Apple devices, Ctrl K elsewhere
+  const kbd = header.querySelector('.search kbd');
+  if (kbd && !/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) kbd.textContent = 'Ctrl K';
 
   // menu on small screens
   const button = header.querySelector('.menu-button');
@@ -110,22 +153,85 @@ import { sections } from '../content.js';
   header.querySelectorAll('.menu a').forEach((link) => link.addEventListener('click', () => toggleMenu(false)));
 </script>
 
+<style is:global>
+  /* the gradient for icons, in the hover colours (see the layout's tokens) */
+  .gradient-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .gradient-defs .stop-1 {
+    stop-color: var(--hover-1);
+  }
+
+  .gradient-defs .stop-2 {
+    stop-color: var(--hover-2);
+  }
+
+  .gradient-defs .stop-3 {
+    stop-color: var(--hover-3);
+  }
+</style>
+
 <style>
   .site-header {
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 50;
-    transition:
-      background-color 0.3s,
-      box-shadow 0.3s;
   }
 
-  .site-header.scrolled,
-  .site-header.open {
+  /* the frosted background is its own layer, so it can change shape: a light blur (no
+     saturation pass) on a fairly opaque background. At the top of the start page it is a
+     short, unseen bar behind the links; once the page scrolls it fades in and opens out to
+     both sides, into a long rounded bar with some air around it */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 8px max(8px, calc(50% - 250px));
+    z-index: -1;
+    border-radius: 16px;
     background: var(--header-bg);
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    box-shadow: 0 1px 0 var(--line);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 14px 32px -20px rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transition:
+      opacity 0.2s ease-out,
+      inset 0.55s cubic-bezier(0.25, 0.7, 0.2, 1);
+  }
+
+  .site-header.scrolled::before,
+  .site-header.open::before {
+    inset: 8px max(8px, calc(50% - 700px));
+    opacity: 1;
+  }
+
+  /* above the bar the page fades into the background colour toward the top edge, so nothing
+     passes in full view through the gap; this layer comes and goes with the bar */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -2;
+    height: calc(var(--header-h) + 20px);
+    background: linear-gradient(
+      to bottom,
+      var(--secondary-bg-color) 6px,
+      color-mix(in srgb, var(--secondary-bg-color) 70%, transparent) 30%,
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .site-header.scrolled::after,
+  .site-header.open::after {
+    opacity: 1;
   }
 
   .bar {
@@ -159,7 +265,8 @@ import { sections } from '../content.js';
   }
 
   .links a:hover,
-  .links a.active {
+  .links a.active,
+  .links a.current {
     opacity: 1;
   }
 
@@ -182,6 +289,34 @@ import { sections } from '../content.js';
     align-items: center;
   }
 
+  /* search, on the projects pages: an outline with a soft teal edge on hover */
+  .search {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: 12.5px var(--font-mono);
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .search:hover {
+    border-color: color-mix(in srgb, var(--hover-2) 70%, transparent);
+    color: var(--primary-text-color);
+  }
+
+  kbd {
+    font: inherit;
+  }
+
   .menu-button,
   .menu {
     display: none;
@@ -189,6 +324,19 @@ import { sections } from '../content.js';
 
   @media (max-width: 860px) {
     .links {
+      display: none;
+    }
+
+    .search {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      justify-content: center;
+      border-color: transparent;
+      color: var(--primary-text-color);
+    }
+
+    .search kbd {
       display: none;
     }
 

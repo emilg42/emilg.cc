@@ -1,7 +1,8 @@
 ---
 /**
- * Wave edge of a section (top or bottom), painted in the page background so
- * a section's own background appears to flow in and out.
+ * Wave edge of a band (top or bottom), as on the start page: painted in the
+ * page background so the band's own background seems to flow in and out. The
+ * band sets the height with --wave-h (60px, as on the start page, by default).
  */
 const { pos = 'top' } = Astro.props;
 ---
@@ -34,7 +35,7 @@ const { pos = 'top' } = Astro.props;
   svg {
     display: block;
     width: calc(115% + 1.3px);
-    height: 60px;
+    height: var(--wave-h, 60px);
   }
 
   path {

@@ -1,12 +1,16 @@
 /**
- * Texts and lists of the start page. Projects and languages come from
- * github.com/emilg42; the short texts marked "placeholder" are drafts — edit freely.
+ * Texts and lists of the start page. The projects (and articles) are Markdown
+ * files in src/content/projects/; the short texts marked "placeholder" are
+ * drafts — edit freely.
  */
 export const links = {
   github: 'https://github.com/emilg42',
-  twitter: 'https://twitter.com/emilg42',
-  instagram: 'https://www.instagram.com/emil.g42',
+  x: 'https://x.com/emilg42',
+  linkedin: 'https://www.linkedin.com/in/emilgoldbach',
   mail: 'contact@emilg.cc',
+  // the CV the photo opens: put the file in public/ (public/cv.pdf). Until it is there
+  // the built site shows the photo without the link, so nothing leads nowhere
+  cv: '/cv.pdf',
 };
 
 // sections the header links to, in page order
@@ -31,13 +35,6 @@ export const highlights = [
   { icon: 'code', title: 'Web', text: 'Astro · this site' },
   { icon: 'pin', title: 'Germany', text: 'Where I live' },
 ];
-
-export const projects = [
-  { name: 'mvu', art: 'events', lang: 'Python', stars: 2, text: 'Cut and export event-based camera streams.', tags: ['Python', 'Event cameras'] },
-  { name: 'dmenu', art: 'menu', lang: 'C', stars: 3, text: 'My build of dmenu, the fast keyboard menu.', tags: ['C', 'X11', 'suckless'] },
-  { name: 'dwm', art: 'tiles', lang: 'C', stars: 2, text: 'My build of dwm, the tiling window manager.', tags: ['C', 'X11', 'suckless'] },
-  { name: 'cpong', art: 'pong', lang: 'C', stars: 1, text: 'Pong, written in plain C.', tags: ['C', 'Game'] },
-].map((project) => ({ ...project, url: `https://github.com/emilg42/${project.name}` }));
 
 export const skills = [
   { name: 'C', note: 'systems & tools' },

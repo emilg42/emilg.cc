@@ -1,0 +1,26 @@
+---
+/**
+ * A brand icon from brands.js, drawn like the Feather icons.
+ *   set:  "in" (LinkedIn) or "x"
+ *   size: px (24)
+ * Other attributes (a class, say) go to the drawing.
+ */
+import { brands } from '../lib/brands.js';
+
+const { set, size = 24, class: className, ...rest } = Astro.props;
+---
+
+<svg
+  class:list={['brand', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  set:html={brands[set]}
+  {...rest}
+/>

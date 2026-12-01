@@ -1,6 +1,7 @@
 ---
 /**
- * Simple Footer displaying versioning, links and legal notice.
+ * Simple Footer displaying versioning, links and legal notice. On hover the
+ * text fades into the brand gradient.
  */
 import BranchIcon from '../assets/icons/branch.svg';
 ---
@@ -27,15 +28,28 @@ import BranchIcon from '../assets/icons/branch.svg';
     font-size: 14px;
     font-family: 'SFMono';
     color: var(--primary-border-color);
-    transition: 0.3s ease-in;
+    cursor: pointer;
+  }
+
+  /* the text sits on the gradient; making it transparent lets the gradient show */
+  p {
+    color: var(--primary-border-color);
+    background: var(--gradient-hover);
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: color 0.3s ease-out;
   }
 
   .container :global(svg) {
     transform: translateY(3px);
+    transition: stroke 0.3s;
   }
 
-  .container:hover {
-    cursor: pointer;
-    color: var(--blend-3-theme-color);
+  .container:hover p {
+    color: transparent;
+  }
+
+  .container:hover :global(svg) {
+    stroke: url(#hover-gradient);
   }
 </style>

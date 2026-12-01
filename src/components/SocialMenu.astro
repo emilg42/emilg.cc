@@ -1,29 +1,43 @@
 ---
 /**
- * List of socials, rendered at the bottom left of the page.
+ * List of socials, rendered at the bottom left of the page: GitHub, X,
+ * LinkedIn and mail. On hover an icon lifts a little and fades into the brand
+ * gradient. The link itself stays put, so the hover never flickers at its
+ * lower edge. GitHub, LinkedIn and mail are Feather icons; the X logo is
+ * drawn to match (see brands.js).
  */
 import GitHubIcon from '../assets/icons/github.svg';
-import TwitterIcon from '../assets/icons/twitter.svg';
-import InstagramIcon from '../assets/icons/instagram.svg';
 import MailIcon from '../assets/icons/mail.svg';
+import Brand from './Brand.astro';
+import { links } from '../content.js';
 
 const socials = [
-  { Icon: GitHubIcon, name: 'github', url: 'https://www.github.com/emilg42' },
-  { Icon: TwitterIcon, name: 'twitter', url: 'https://twitter.com/emilg42' },
-  { Icon: InstagramIcon, name: 'instagram', url: 'https://www.instagram.com/emil.g42' },
-  { Icon: MailIcon, name: 'mail', url: 'mailto:contact@emilg.cc' },
+  { Icon: GitHubIcon, name: 'github', url: links.github },
+  { brand: 'x', name: 'x', url: links.x },
+  { brand: 'in', name: 'linkedin', url: links.linkedin },
+  { Icon: MailIcon, name: 'mail', url: `mailto:${links.mail}` },
 ];
 ---
 
 <div class="container">
-  {/* Buttons */}
-  {socials.map(({ Icon, name, url }) => (
-    <a href={url} target="_blank" data-umami-event="social-click" data-umami-event-network={name}>
-      <div class="button"><Icon /></div>
+  {socials.map(({ Icon, brand, name, url }) => (
+    <a href={url} target="_blank" aria-label={name} data-umami-event="social-click" data-umami-event-network={name}>
+      <div class="button">
+        {brand ? (
+          <>
+            <Brand set={brand} />
+            <Brand set={brand} class="hot" />
+          </>
+        ) : (
+          <>
+            <Icon />
+            <Icon class="hot" aria-hidden="true" />
+          </>
+        )}
+      </div>
     </a>
   ))}
 
-  {/* Vertical Line */}
   <div class="divider"></div>
 </div>
 
@@ -37,20 +51,37 @@ const socials = [
     text-align: center;
   }
 
+  a {
+    display: block;
+  }
+
+  /* two copies of the icon: the gray one, and a gradient one that fades in */
   .button {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     width: 40px;
     height: 40px;
     margin: 5px 0;
     color: var(--primary-border-color);
-    transition: 0.2s ease-in;
+    transition: transform 0.2s ease-out;
   }
 
-  .button:hover {
-    cursor: pointer;
-    color: var(--blend-3-theme-color);
-    transform: translateY(-3px);
+  .button :global(svg) {
+    grid-area: 1 / 1;
+  }
+
+  .button :global(.hot) {
+    stroke: url(#hover-gradient);
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+  }
+
+  a:hover .button {
+    transform: translateY(-2px);
+  }
+
+  a:hover :global(.hot) {
+    opacity: 1;
   }
 
   .divider {

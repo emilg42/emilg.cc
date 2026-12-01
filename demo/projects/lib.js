@@ -27,5 +27,5 @@ export const isoDate = (date) => date.toISOString().slice(0, 10);
 // the CV the photo on the start page opens: a file in public/ (public/cv.pdf) or a full address
 export const cv = '/cv.pdf';
 
-// the LinkedIn profile the side link opens. Placeholder: put the profile's address here
-export const linkedin = 'https://www.linkedin.com/';
+// the LinkedIn profile the side link opens
+export const linkedin = 'https://www.linkedin.com/in/emilgoldbach';

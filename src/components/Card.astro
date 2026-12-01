@@ -1,0 +1,132 @@
+---
+/**
+ * A project (or article) in a list, as a card; the whole card is the link.
+ * On hover it lifts a little, its edge fades faintly into the gradient and
+ * glows a bit brighter where the pointer is. The edge is painted as
+ * backgrounds (smooth in every browser): the fill on the padding box; the
+ * line, the faint glow and the bright spot on the border box.
+ */
+import { formatDate, isoDate, readingTime } from '../lib/projects.js';
+
+const { entry, level = 2 } = Astro.props;
+const { title, description, date, tags, kind, draft } = entry.data;
+const Heading = `h${level}`;
+---
+
+<a class="post" href={`/projects/${entry.id}`} data-tags={tags.join('|').toLowerCase()}>
+  <p class="meta">
+    <time datetime={isoDate(date)}>{formatDate(date)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingTime(entry.body)} min read</span>
+    {kind === 'article' && <span class="kind">article</span>}
+    {draft && <span class="kind draft">draft</span>}
+  </p>
+  <Heading class="title">{title}</Heading>
+  <p class="text">{description}</p>
+  <ul class="tags">{tags.map((tag) => <li>{tag}</li>)}</ul>
+</a>
+
+<script>
+  // the bright part of the edge follows the pointer
+  document.querySelectorAll('.post').forEach((post) =>
+    post.addEventListener('pointermove', (event) => {
+      const box = post.getBoundingClientRect();
+      post.style.setProperty('--mx', `${event.clientX - box.left}px`);
+      post.style.setProperty('--my', `${event.clientY - box.top}px`);
+    }),
+  );
+</script>
+
+<style>
+  /* 0 at rest, 1 on hover (animated) */
+  @property --ring {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  .post {
+    --ring: 0;
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    height: 100%;
+    padding: 22px 24px 24px;
+    border: 1.5px solid transparent;
+    border-radius: 18px;
+    color: inherit;
+    text-decoration: none;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(var(--surface, var(--secondary-bg-color)), var(--surface, var(--secondary-bg-color))) padding-box,
+      radial-gradient(
+          220px circle at var(--mx, 50%) var(--my, 50%),
+          color-mix(in srgb, var(--hover-2) calc(var(--ring) * 65%), transparent),
+          transparent 75%
+        )
+        border-box,
+      linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--hover-1) calc(var(--ring) * 30%), transparent),
+          color-mix(in srgb, var(--hover-3) calc(var(--ring) * 30%), transparent)
+        )
+        border-box,
+      linear-gradient(var(--line), var(--line)) border-box;
+    transition:
+      --ring 0.22s ease-out,
+      transform 0.18s ease-out,
+      box-shadow 0.18s ease-out;
+  }
+
+  .post:hover {
+    --ring: 1;
+    transform: translateY(-2px);
+    box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.55);
+  }
+
+  /* the lift moves the card away from a pointer resting on its lower edge; this
+     strip under it keeps the hover, so the card never flickers there */
+  .post::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 -5px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font: 12.5px var(--font-mono);
+    color: var(--muted);
+  }
+
+  .kind {
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--blend-4-theme-color);
+  }
+
+  .kind.draft {
+    color: #d9a35b;
+  }
+
+  .title {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .text {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .tags {
+    align-items: flex-start;
+    margin-top: 4px;
+  }
+</style>
