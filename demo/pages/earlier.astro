@@ -1,0 +1,47 @@
+---
+/**
+ * The pages of earlier rounds, kept for reference.
+ */
+import Overview from '../Overview.astro';
+
+// the start page round: 1a went onto the site, the others did not
+const pages = [
+  { path: '/v1', name: 'Start page 1', text: 'classic' },
+  { path: '/v1a', name: 'Start page 1a', text: 'refined, the one that went onto the site, with its other dot hovers' },
+  { path: '/v1b', name: 'Start page 1b', text: 'dotted' },
+  { path: '/v1c', name: 'Start page 1c', text: 'offset' },
+  { path: '/neofetch', name: 'neofetch', text: 'just for fun' },
+];
+---
+
+<Overview title="Earlier rounds" path="/earlier">
+  <p slot="text">Kept for reference.</p>
+  <ul class="wrap pages">
+    {pages.map(({ path, name, text }) => (
+      <li>
+        <a href={path}>{name}</a>
+        <span>{text}</span>
+      </li>
+    ))}
+  </ul>
+</Overview>
+
+<style>
+  .pages {
+    display: grid;
+    gap: 6px;
+    margin-top: 40px;
+    list-style: none;
+    color: var(--muted);
+  }
+
+  .pages li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .pages a {
+    color: var(--blend-3-theme-color);
+  }
+</style>

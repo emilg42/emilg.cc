@@ -21,6 +21,10 @@ export const sections = [
   { id: 'contact', label: 'Contact' },
 ];
 
+// who the site belongs to, and where I live (both in the footer)
+export const owner = 'Emil Goldbach';
+export const place = 'Munich, Germany';
+
 // typed once under the headline
 export const tagline = 'I like to build things.';
 

@@ -29,3 +29,7 @@ demo/            design proposals, never built or deployed (npm run demo)
 
 Every push to `main` builds and deploys the site via [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
 In the repository settings, set **Pages → Source** to **GitHub Actions** and add the custom domain there.
+
+The street and postcode in the imprint are not in this repository. The build takes them from `IMPRINT_STREET` and
+`IMPRINT_POSTCODE`, on GitHub from the repository secrets of these names, locally from a `.env` file, and stops if
+one is missing.

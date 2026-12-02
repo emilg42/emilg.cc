@@ -13,8 +13,8 @@ My portfolio, the page you are reading. It started as a Next.js app and is now a
 
 - **Astro**, rendering everything to plain HTML at build time. The few interactive parts are small scripts, no framework.
 - **GitHub Pages** hosts it, deployed by a GitHub Action on every push, on my own domain with HTTPS.
-- **Fonts** are served from this domain, not from Google, so no visitor data goes elsewhere.
-- **Umami** counts visits without cookies, so there is no consent banner.
+- **Fonts** are served from this domain, not from Google.
+- **Umami** counts visits without cookies.
 
 ## Details I like
 

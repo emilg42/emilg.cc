@@ -1,0 +1,50 @@
+---
+/**
+ * Demo only: number, name and a line of text above a proposal.
+ */
+const { n, name, text, current = false } = Astro.props;
+---
+
+<div class:list={['wrap', 'label', { current }]}>
+  {n && <span class="n">{n}</span>}
+  <h2>{name}</h2>
+  <p><slot>{text}</slot></p>
+</div>
+
+<style>
+  .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-bottom: 22px;
+  }
+
+  h2 {
+    font-size: 22px;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    flex-basis: 100%;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 13px;
+    font: 600 13px var(--font-mono);
+    color: #0f1a17;
+    background: var(--gradient);
+  }
+
+  .current .n {
+    color: var(--primary-text-color);
+    background: var(--tertiary-bg-color);
+  }
+</style>

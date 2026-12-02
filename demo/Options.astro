@@ -4,41 +4,52 @@
  * group sets data-<key> on <html> (CSS and scripts react to it); the choice
  * is kept in the address (?key=n) and remembered across pages.
  *   groups: [{ key: 'list', label: 'list', names: ['Rows', 'Spotlight', 'Terminal'] }]
+ *           (first: 0 starts their numbers at 0, for what there is now)
  * Put it first in the page, so a choice applies before anything is drawn.
  *   quiet: only apply the choices made elsewhere, without showing the switcher
+ *   at:    'bottom' (default) or 'top', under the header (when the bottom of
+ *          the page is what you look at)
+ *   links: [{ href, label }] shown after the groups
+ * "hide" at its end folds it up.
+ * Inside a frame (a preview on an overview page) the switcher stays hidden and
+ * the address's choice is not remembered, so previews don't change it.
  */
-const { groups = [], quiet = false } = Astro.props;
-const keys = groups.map((group) => [group.key, group.names.length]);
+const { groups = [], quiet = false, at = 'bottom', links = [] } = Astro.props;
+const keys = groups.map(({ key, names, first = 1 }) => [key, first, first + names.length - 1]);
 ---
 
 <script is:inline define:vars={{ keys }}>
   const params = new URLSearchParams(location.search);
-  for (const [key, count] of keys) {
+  const framed = window.top !== window.self;
+  if (framed) document.documentElement.classList.add('framed');
+  for (const [key, first, last] of keys) {
     let value = params.get(key);
     try {
       value ??= localStorage.getItem(`demo-${key}`);
     } catch {}
-    if (!(value >= 1 && value <= count)) value = '1';
+    if (value === null || value === '' || !(value >= first && value <= last)) value = '1';
     document.documentElement.dataset[key] = value;
     try {
-      localStorage.setItem(`demo-${key}`, value);
+      if (!framed) localStorage.setItem(`demo-${key}`, value);
     } catch {}
   }
 </script>
 
 {!quiet && (
-<nav class="options" aria-label="Demo options">
+<nav class:list={['options', at]} aria-label="Demo options">
   {groups.map((group) => (
     <div class="group" data-key={group.key}>
       <span class="label">{group.label}</span>
       {group.names.map((name, i) => (
-        <button type="button" data-value={i + 1} title={name}>
-          {i + 1}
+        <button type="button" data-value={i + (group.first ?? 1)} title={name}>
+          {i + (group.first ?? 1)}
         </button>
       ))}
       <span class="name"></span>
     </div>
   ))}
+  {links.map(({ href, label }) => <a class="extra" href={href}>{label}</a>)}
+  <button class="fold" type="button">hide</button>
 </nav>
 )}
 
@@ -66,6 +77,25 @@ const keys = groups.map((group) => [group.key, group.names.length]);
     );
     show();
   });
+
+  // "hide" folds the switcher up to a small button (until the window is closed)
+  document.querySelectorAll('.options').forEach((nav) => {
+    const fold = nav.querySelector('.fold');
+    const set = (folded) => {
+      nav.classList.toggle('folded', folded);
+      fold.textContent = folded ? 'options' : 'hide';
+    };
+    try {
+      set(sessionStorage.getItem('demo-folded') === '1');
+    } catch {}
+    fold.addEventListener('click', () => {
+      const folded = !nav.classList.contains('folded');
+      set(folded);
+      try {
+        sessionStorage.setItem('demo-folded', folded ? '1' : '0');
+      } catch {}
+    });
+  });
 </script>
 
 <style>
@@ -89,6 +119,15 @@ const keys = groups.map((group) => [group.key, group.names.length]);
     transform: translateX(-50%);
   }
 
+  .options.top {
+    top: calc(var(--header-h) + 12px);
+    bottom: auto;
+  }
+
+  :global(html.framed) .options {
+    display: none;
+  }
+
   .group {
     display: flex;
     align-items: center;
@@ -102,6 +141,7 @@ const keys = groups.map((group) => [group.key, group.names.length]);
 
   .label,
   .name,
+  .extra,
   button {
     padding: 6px 11px;
     border: 0;
@@ -125,6 +165,37 @@ const keys = groups.map((group) => [group.key, group.names.length]);
     cursor: pointer;
   }
 
+  .group button {
+    padding-inline: 9px;
+  }
+
+  .extra {
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .extra:hover,
+  .fold:hover {
+    color: var(--primary-text-color);
+  }
+
+  .fold {
+    color: var(--muted);
+  }
+
+  .options:not(.folded) .fold {
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .folded > :not(.fold) {
+    display: none;
+  }
+
   button.current {
     color: #0f1a17;
     background: var(--gradient);
@@ -133,6 +204,14 @@ const keys = groups.map((group) => [group.key, group.names.length]);
   @media (max-width: 560px) {
     .name {
       display: none;
+    }
+
+    /* each group has a row of its own here, so nothing to divide */
+    .group + .group,
+    .options .extra,
+    .options:not(.folded) .fold {
+      padding-left: 0;
+      border-left: 0;
     }
   }
 </style>

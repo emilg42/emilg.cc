@@ -1,0 +1,56 @@
+---
+/**
+ * Demo only: the frame of the overview pages: the site's header, a title with a
+ * few words, links to the other overviews, then the proposals.
+ */
+import Layout from '../src/layouts/Layout.astro';
+import Header from '../src/components/Header.astro';
+import { overviews } from './options.js';
+
+const { title, path, search = false } = Astro.props;
+const others = overviews.filter(({ href }) => href !== path);
+---
+
+<Layout title={`Demo · ${title}`}>
+  <Header current={search ? 'projects' : undefined} search={search} />
+  <main class="overview">
+    <div class="wrap intro">
+      <p class="eyebrow">demo</p>
+      <h1>{title}</h1>
+      <div class="text"><slot name="text" /></div>
+      {others.length > 0 && <p class="others">{others.map(({ href, label }) => <a href={href}>{label}</a>)}</p>}
+    </div>
+    <slot />
+  </main>
+</Layout>
+
+<style>
+  .overview {
+    padding: calc(var(--header-h) + 56px) 0 120px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 52px);
+  }
+
+  .text {
+    max-width: 44em;
+    margin-top: 16px;
+    font-size: 16.5px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .text :global(a),
+  .others a {
+    color: var(--blend-3-theme-color);
+  }
+
+  .others {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 16px;
+    font: 13px var(--font-mono);
+  }
+</style>

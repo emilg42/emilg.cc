@@ -25,7 +25,7 @@ GitHub Pages builds the site with a GitHub Action on every push. My domain point
 
 ## Privacy
 
-Two small decisions mean there is no cookie banner: the fonts are served from my own domain instead of Google Fonts, and visits are counted with Umami, which uses no cookies.
+Two small decisions: the fonts are served from my own domain instead of Google Fonts, and visits are counted with Umami, which uses no cookies.
 
 ## What's next
 

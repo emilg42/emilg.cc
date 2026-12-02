@@ -1,0 +1,14 @@
+---
+/**
+ * The site's real imprint and privacy page (drafts).
+ */
+import Page from '../../src/pages/[legal].astro';
+import { getLegal } from '../../src/lib/legal.js';
+
+export async function getStaticPaths() {
+  const entries = await getLegal();
+  return entries.map((entry) => ({ params: { legal: entry.id }, props: { entry } }));
+}
+---
+
+<Page {...Astro.props} />

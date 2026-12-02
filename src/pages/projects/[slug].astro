@@ -97,7 +97,7 @@ const clone = repo && `git clone ${repo}`;
         </div>
 
         <footer class="end">
-          <a class="back" href="/projects">
+          <a class="back arrow-link left" href="/projects">
             <Icon name="arrow-left" size={16} /> All projects
           </a>
           <div class="share">
@@ -173,8 +173,10 @@ const clone = repo && `git clone ${repo}`;
 </script>
 
 <style>
+  /* at the end some of the page's own background, so the waves of the last band
+     and of the footer don't run into each other */
   .page {
-    padding: calc(var(--header-h) + 56px) 0 0;
+    padding: calc(var(--header-h) + 56px) 0 48px;
   }
 
   .layout {
@@ -502,14 +504,6 @@ const clone = repo && `git clone ${repo}`;
     font: 600 15px var(--font-display);
     color: var(--primary-text-color);
     text-decoration: none;
-  }
-
-  .back :global(.icon) {
-    transition: transform 0.25s;
-  }
-
-  .back:hover :global(.icon) {
-    transform: translateX(-3px);
   }
 
   .share {

@@ -1,6 +1,7 @@
 /**
  * Projects (and now and then an article), one Markdown file each in
- * src/content/projects/. Drafts only show in dev.
+ * src/content/projects/, and the legal pages in src/content/legal/. Drafts only
+ * show in dev.
  */
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
@@ -23,4 +24,14 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+const legal = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/legal' }),
+  schema: z.object({
+    title: z.string(),
+    lang: z.enum(['en', 'de']),
+    page: z.enum(['imprint', 'privacy']), // which page it is, the same in both languages
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, legal };

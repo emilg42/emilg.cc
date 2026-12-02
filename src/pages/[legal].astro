@@ -1,0 +1,158 @@
+---
+/**
+ * The legal pages (imprint, privacy) in English and German, from
+ * src/content/legal/; the language key in the header leads from one language to
+ * the other. The address (see lib/address.js) and the switch for the visitor
+ * count are put into the text here. Drafts carry a note and only show in dev, so
+ * nothing incomplete goes live.
+ */
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SocialMenu from '../components/SocialMenu.astro';
+import ScrollButton from '../components/ScrollButton.astro';
+import CountSwitch from '../components/CountSwitch.astro';
+import { getLegal } from '../lib/legal.js';
+import { fillIn } from '../lib/address.js';
+
+export async function getStaticPaths() {
+  const entries = await getLegal();
+  return entries.map((entry) => ({ params: { legal: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, lang, draft } = entry.data;
+
+// no line breaks inside “Art. 6”, “§ 25” or “E-Mail”
+const keep = (html) =>
+  html
+    .replace(/(§|\b(?:Art|Abs|Nr|lit|no)\.) (?=[\w(])/g, '$1&nbsp;')
+    .replace(/\bE-Mail\b/g, '<span class="whole">$&</span>');
+
+const [text, rest] = keep(fillIn(entry.rendered.html)).split('<p>{count-switch}</p>');
+---
+
+<Layout title={`${title} · emilg.cc`} lang={lang}>
+  <Header />
+  <main class="page">
+    <div class="wrap narrow">
+      {draft && (
+        <p class="draft" lang="en">
+          Draft, only shown in dev. Check the text and take out “draft” in src/content/legal/{entry.id}.md.
+        </p>
+      )}
+      <h1>{title}</h1>
+      <div class="text">
+        <Fragment set:html={text} />
+        {rest && (
+          <>
+            <CountSwitch lang={lang} />
+            <Fragment set:html={rest} />
+          </>
+        )}
+      </div>
+    </div>
+  </main>
+  <Footer lang={lang} />
+  <div class="socials">
+    <SocialMenu />
+  </div>
+  <ScrollButton />
+</Layout>
+
+<style>
+  .page {
+    padding: calc(var(--header-h) + 56px) 0 120px;
+  }
+
+  .narrow {
+    max-width: 720px;
+  }
+
+  .draft {
+    margin-bottom: 28px;
+    padding: 10px 14px;
+    border: 1px dashed color-mix(in srgb, #d9a35b 60%, transparent);
+    border-radius: 10px;
+    font: 12.5px/1.5 var(--font-mono);
+    color: #d9a35b;
+  }
+
+  h1 {
+    font-size: clamp(36px, 5vw, 52px);
+  }
+
+  /* the text, in the same strength as the projects' texts */
+  .text {
+    --link: var(--blend-3-theme-color);
+    margin-top: 28px;
+    font-size: 16.5px;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--primary-text-color) 86%, var(--secondary-bg-color));
+    overflow-wrap: break-word;
+  }
+
+  /* on the light background a little darker, so an address is as easy to read as the rest */
+  :global([data-theme='light']) .text {
+    --link: color-mix(in srgb, var(--blend-3-theme-color) 60%, var(--primary-text-color));
+  }
+
+  .text :global(h2) {
+    margin: 32px 0 6px;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    color: var(--primary-text-color);
+  }
+
+  .text :global(p + p) {
+    margin-top: 12px;
+  }
+
+  .text :global(p) {
+    text-wrap: pretty;
+  }
+
+  .text :global(.whole) {
+    white-space: nowrap;
+  }
+
+  .text :global(a) {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--link) 55%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    background: var(--gradient-hover);
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: color 0.2s ease-out;
+  }
+
+  .text :global(a:hover) {
+    color: transparent;
+  }
+
+  /* the right to object is the one bold text; it stands out from the others */
+  .text :global(strong) {
+    display: block;
+    margin-top: 10px;
+    padding-left: 18px;
+    border-left: 2px solid var(--blend-3-theme-color);
+    font-weight: 650;
+    color: var(--primary-text-color);
+  }
+
+  /* where the side links show, keep clear of them */
+  @media (min-width: 761px) {
+    .narrow {
+      padding-inline: clamp(80px, 7vw, 96px);
+    }
+  }
+
+  /* the side links would crowd small screens */
+  @media (max-width: 760px) {
+    .socials {
+      display: none;
+    }
+  }
+</style>

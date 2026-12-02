@@ -38,7 +38,8 @@ const Heading = `h${level}`;
 </script>
 
 <style>
-  /* 0 at rest, 1 on hover (animated) */
+  /* 0 at rest, 1 on hover (animated). The registration holds for the whole
+     page, so no other component may use --ring for something else */
   @property --ring {
     syntax: '<number>';
     inherits: false;

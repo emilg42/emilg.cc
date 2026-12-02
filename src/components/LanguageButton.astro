@@ -1,0 +1,168 @@
+---
+/**
+ * The language key: a small key with the code of the language, EN or DE. D, E
+ * and N stand in a row and the key shows two of them; a click moves the row by
+ * one letter, so the E stays. On the legal pages it is a link to the same page
+ * in the other language; elsewhere it does not switch the language yet.
+ */
+import { getLegalAt } from '../lib/legal.js';
+
+const { here, other } = await getLegalAt(Astro.url.pathname);
+const german = here?.data.lang === 'de';
+const name = german ? 'English' : 'Deutsch';
+const Key = other ? 'a' : 'button';
+const props = other ? { href: `/${other.id}`, hreflang: other.data.lang } : { type: 'button' };
+---
+
+<Key class:list={['language-button', { de: german }]} {...props} aria-label={name} title={name}>
+  <span class="window" aria-hidden="true">
+    <span class="strip">{[...'DEN'].map((letter) => <span class={letter.toLowerCase()}><span class="ink">{letter}</span></span>)}</span>
+  </span>
+</Key>
+
+<script>
+  const button = document.querySelector('.language-button');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let leaving = false;
+
+  // the key is named after the language it leads to
+  const move = () => {
+    button.title = button.classList.toggle('de') ? 'English' : 'Deutsch';
+    button.setAttribute('aria-label', button.title);
+  };
+
+  button.addEventListener('click', (event) => {
+    // the link leads on when the letters have moved
+    if (button.href) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (leaving) return;
+      leaving = true;
+      setTimeout(() => location.assign(button.href), calm.matches ? 0 : 200);
+    }
+    move();
+  });
+
+  // coming back to a page the browser kept as it was left
+  addEventListener('pageshow', ({ persisted }) => {
+    if (!persisted || !leaving) return;
+    leaving = false;
+    move();
+  });
+</script>
+
+<style>
+  /* the key is 24px high and drawn by ::before; the button reaches 8px above and below
+     it, so it is easy to hit */
+  .language-button {
+    --glide: 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    width: 32px;
+    height: 40px;
+    border: 0;
+    font: 600 12.5px/24px var(--font-display);
+    letter-spacing: 0.05em;
+    color: var(--primary-text-color);
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .language-button::before {
+    content: '';
+    position: absolute;
+    inset: 8px 0;
+    z-index: -1;
+    border: 1.5px solid;
+    border-color: color-mix(in srgb, var(--gradient-2) calc(var(--lit) * 24%), var(--primary-text-color));
+    border-radius: 7px;
+    opacity: calc(0.32 + var(--lit) * 0.24);
+    pointer-events: none;
+  }
+
+  /* what shows of the row; its sides are soft, so the letters never touch the outline */
+  .window {
+    position: absolute;
+    inset: 8px 1.5px;
+    overflow: hidden;
+    mask: linear-gradient(90deg, transparent, #000 5px calc(100% - 5px), transparent);
+  }
+
+  /* the numbers are the middles of EN and DE in the row */
+  .strip {
+    position: absolute;
+    left: 50%;
+    white-space: nowrap;
+    transform: translateX(-1.35265em);
+    transition: transform var(--glide);
+  }
+
+  .de .strip {
+    transform: translateX(-0.6358em);
+  }
+
+  .d,
+  .n {
+    transition: opacity 0.12s ease-out;
+  }
+
+  .d,
+  .de .n {
+    opacity: 0;
+  }
+
+  .de .d {
+    opacity: 1;
+  }
+
+  /* hover: the letters fade into the tint (see Tint.astro). It is only painted while it
+     shows, so it never shimmers through at their edges. Each letter has its half of it,
+     which stands still while the E moves. (The letters fade with the element around them:
+     Firefox fades a gradient text twice) */
+  .ink {
+    display: inline-block;
+    color: color-mix(in srgb, var(--primary-text-color) calc((1 - var(--lit)) * 100%), transparent);
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--gradient-1) var(--tint), var(--primary-text-color)),
+        color-mix(in srgb, var(--gradient-2) var(--tint), var(--primary-text-color)) 55%,
+        color-mix(in srgb, var(--gradient-3) var(--tint), var(--primary-text-color))
+      )
+      0 0 / calc(min(var(--lit) * 1000, 1) * 200%) 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: background-position var(--glide);
+  }
+
+  .n .ink,
+  .de .e .ink {
+    background-position: 100% 0;
+  }
+
+  /* Safari (the only one that knows this font) sets the letters half a pixel higher than
+     the others, so not quite in the middle */
+  @media (min-resolution: 2dppx) {
+    @supports (font: -apple-system-body) {
+      .window {
+        inset-block: 8.5px 7.5px;
+      }
+    }
+  }
+
+  @media (max-width: 345px) {
+    .language-button {
+      width: 28px;
+      font-size: 11.5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .language-button * {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+  }
+</style>

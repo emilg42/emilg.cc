@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: withastro/action@v6
+        env: # the address in the imprint; the build stops without it
+          IMPRINT_STREET: ${{ secrets.IMPRINT_STREET }}
+          IMPRINT_POSTCODE: ${{ secrets.IMPRINT_POSTCODE }}
 
   deploy:
     needs: build

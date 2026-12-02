@@ -9,13 +9,15 @@
  *            indicator follows the section in view
  *   current: elsewhere, the link to mark ("projects"); the links lead back to
  *            the start page, "Projects" to the projects page
- *   search:  adds the search button and palette (⌘K), for the projects pages
+ *   search:  adds the search button and its menu, for the projects pages
  */
 import Logo from './Logo.astro';
 // alternative logo: "~/emilg.cc" with a retyping cursor — swap it in for the line above
 // import Logo from './PromptLogo.astro';
 import Icon from './Icon.astro';
+import SearchButton from './SearchButton.astro';
 import ThemeButton from './ThemeButton.astro';
+import LanguageButton from './LanguageButton.astro';
 import CommandMenu from './CommandMenu.astro';
 import { sections } from '../content.js';
 
@@ -41,13 +43,9 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
       ))}
     </nav>
     <div class="actions">
-      {search && (
-        <button class="search" type="button" data-command aria-label="Search" title="Search">
-          <Icon name="search" size={15} />
-          <kbd>⌘K</kbd>
-        </button>
-      )}
+      {search && <SearchButton />}
       <ThemeButton />
+      <LanguageButton />
       <button class="menu-button" type="button" aria-label="Menu" aria-expanded="false">
         <Icon name="menu" size={22} />
       </button>
@@ -56,8 +54,8 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
   <nav class="menu" aria-label="Sections">
     {sections.map(({ id, label }) => <a href={href(id)}>{label}</a>)}
   </nav>
+  {search && <CommandMenu />}
 </header>
-{search && <CommandMenu />}
 
 <!-- the soft brand gradient for icons on hover (stroke: url(#hover-gradient)) -->
 <svg class="gradient-defs" aria-hidden="true" focusable="false">
@@ -139,10 +137,6 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
   spy();
   show(active);
 
-  // ⌘K on Apple devices, Ctrl K elsewhere
-  const kbd = header.querySelector('.search kbd');
-  if (kbd && !/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) kbd.textContent = 'Ctrl K';
-
   // menu on small screens
   const button = header.querySelector('.menu-button');
   const toggleMenu = (open) => {
@@ -154,6 +148,13 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
 </script>
 
 <style is:global>
+  /* how much an item of .actions is lit, from 0 to 1 */
+  @property --lit {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
   /* the gradient for icons, in the hover colours (see the layout's tokens) */
   .gradient-defs {
     position: absolute;
@@ -194,7 +195,6 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
     border-radius: 16px;
     background: var(--header-bg);
     backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     box-shadow:
       0 0 0 1px var(--line),
       0 14px 32px -20px rgb(0 0 0 / 0.5);
@@ -202,6 +202,15 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
     transition:
       opacity 0.2s ease-out,
       inset 0.55s cubic-bezier(0.25, 0.7, 0.2, 1);
+  }
+
+  /* Safari before 18 only knows the prefixed blur. It gets a rule of its own: written next
+     to the standard one, the build's minifier keeps whichever comes last and drops the
+     other, which left Chrome and Firefox without the blur on the built site */
+  @supports not (backdrop-filter: blur(1px)) {
+    .site-header::before {
+      -webkit-backdrop-filter: blur(10px);
+    }
   }
 
   .site-header.scrolled::before,
@@ -239,9 +248,26 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
     align-items: center;
     justify-content: space-between;
     height: var(--header-h);
-    max-width: 1240px;
-    margin: 0 auto;
     padding: 0 clamp(20px, 4vw, 40px);
+  }
+
+  /* as wide as the floating bar: the logo and the language key stand near its ends (at the
+     same distance), the links exactly in the middle */
+  @media (min-width: 861px) {
+    .bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      margin-inline: max(8px, calc(50% - 700px));
+      padding-inline: clamp(28px, calc(40px + (100vw - 1280px) * 0.15), 64px);
+    }
+
+    .bar > :global(.logo) {
+      justify-self: start;
+    }
+
+    .actions {
+      justify-self: end;
+    }
   }
 
   .links {
@@ -289,32 +315,23 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
     align-items: center;
   }
 
-  /* search, on the projects pages: an outline with a soft teal edge on hover */
-  .search {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 34px;
-    padding: 0 11px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font: 12.5px var(--font-mono);
-    color: var(--muted);
-    background: transparent;
-    cursor: pointer;
-    transition:
-      color 0.2s,
-      border-color 0.2s;
+  /* the items in it stand still under the pointer and take on a little of the gradient (see
+     Tint.astro). Only how much of it shows is faded, so a switch of the theme changes their
+     colours at once. Not on touch screens, where it would stay after a tap */
+  .actions > :global(*) {
+    --lit: 0;
+    transition: --lit 0.2s ease-out;
   }
 
-  .search:hover {
-    border-color: color-mix(in srgb, var(--hover-2) 70%, transparent);
-    color: var(--primary-text-color);
+  @media (hover: hover) {
+    .actions > :global(:is(:hover, :focus-visible)) {
+      --lit: 1;
+    }
   }
 
-  kbd {
-    font: inherit;
+  /* the glass is as far from the moon as the moon is from the language key */
+  .actions :global(.search-button ~ .theme-button) {
+    padding-left: 9px;
   }
 
   .menu-button,
@@ -327,19 +344,6 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
       display: none;
     }
 
-    .search {
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      justify-content: center;
-      border-color: transparent;
-      color: var(--primary-text-color);
-    }
-
-    .search kbd {
-      display: none;
-    }
-
     .menu-button {
       display: grid;
       place-items: center;
@@ -347,7 +351,7 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
       height: 42px;
       border: none;
       border-radius: 12px;
-      color: var(--primary-text-color);
+      color: color-mix(in srgb, var(--gradient-2) calc(var(--lit) * var(--tint)), var(--primary-text-color));
       background: transparent;
       cursor: pointer;
     }
@@ -361,6 +365,46 @@ const href = (id) => (home ? `#${id}` : id === 'projects' ? '/projects' : `/#${i
     .menu a {
       opacity: 1;
       font-size: 18px;
+    }
+
+    /* the same gap between the icons, the language key and the menu */
+    .actions :global(.theme-button) {
+      padding: 0 14px 0 6px;
+    }
+
+    .actions :global(.search-button ~ .theme-button) {
+      padding-left: 3px;
+    }
+
+    .actions :global(.language-button) {
+      margin-right: 6px;
+    }
+  }
+
+  /* very small phones: closer together, so the logo keeps its room */
+  @media (max-width: 345px) {
+    .bar {
+      padding-inline: 16px;
+    }
+
+    .menu-button {
+      width: 36px;
+    }
+
+    .actions :global(.search-button) {
+      width: 36px;
+    }
+
+    .actions :global(.theme-button) {
+      padding: 0 10px 0 4px;
+    }
+
+    .actions :global(.search-button ~ .theme-button) {
+      padding-left: 1px;
+    }
+
+    .actions :global(.language-button) {
+      margin-right: 3px;
     }
   }
 </style>

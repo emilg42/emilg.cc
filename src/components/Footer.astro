@@ -1,55 +1,266 @@
 ---
 /**
- * Simple Footer displaying versioning, links and legal notice. On hover the
- * text fades into the brand gradient.
+ * The footer: a section in the lighter background, with a wave on top. Next to
+ * the logo three columns, each with a heading on a line of its own: the pages
+ * (two by two), legal, and the time where I live. Below, the small print with
+ * the commit the site was built from. Without legal pages (see lib/legal.js)
+ * their column is left out.
+ *   lang: the language of the page, for the legal column
  */
+import Logo from './Logo.astro';
+import Wave from './Wave.astro';
 import BranchIcon from '../assets/icons/branch.svg';
+import { lead, owner, place, sections } from '../content.js';
+import { commit } from '../lib/commit.js';
+import { getLegal } from '../lib/legal.js';
+
+const { lang = 'en' } = Astro.props;
+
+// the header's links, from any page
+const pages = sections.map(({ id, label }) => ({ label, href: id === 'projects' ? '/projects' : `/#${id}` }));
+const legal = (await getLegal(lang)).map(({ id, data }) => ({ label: data.title, href: `/${id}` }));
+
+const lists = [
+  { name: 'Pages', class: 'pages', links: pages },
+  { name: lang === 'de' ? 'Rechtliches' : 'Legal', class: 'legal', links: legal },
+].filter(({ links }) => links.length > 0);
 ---
 
-<a class="link" href="https://github.com/emilg42/emilg.cc" target="_blank" data-umami-event="source-click">
-  <footer class="container">
-    <p>designed and built by emilg</p>
-    <p>{new Date().getFullYear()} &gt; source <BranchIcon /></p>
-  </footer>
-</a>
+<footer class:list={['footer', { 'has-legal': legal.length > 0 }]}>
+  <Wave pos="top" />
+  <div class="wrap">
+    <div class="cols">
+      <div class="brand">
+        <Logo />
+        <p class="lead">{lead}</p>
+      </div>
+      {lists.map(({ name, class: className, links }) => (
+        <nav class={className} aria-label={name}>
+          <p class="head">{name}</p>
+          <ul>
+            {links.map(({ label, href }) => (
+              <li>
+                <a class="link" href={href} data-umami-event="footer-click" data-umami-event-item={label}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+      <div class="local">
+        <p class="head">Local time</p>
+        <div class="now">
+          <p><span class="time">&nbsp;</span></p>
+          <p class="where">{place}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="base">
+      <p>© {new Date().getFullYear()} {owner}</p>
+      <p>
+        <span class="built">Built with Astro</span>
+        <span class="built dot" aria-hidden="true">·</span>
+        <a
+          class="link source"
+          href={commit.url}
+          target="_blank"
+          rel="noopener"
+          title="The commit this site was built from"
+          data-umami-event="source-click"
+        >
+          <BranchIcon width={13} height={13} />
+          {commit.name}
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // the time in Munich, on the minute
+  const clock = document.querySelector('.footer .time');
+  const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
+  const tick = () => {
+    clock.textContent = format.format(new Date());
+    setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
+  };
+  tick();
+</script>
 
 <style>
+  /* the wave is a little flatter than between the sections, as on the project pages.
+     Sticky below the window: on a short page it stands at the window's bottom, on
+     all others it simply ends the page */
+  .footer {
+    --wave-h: clamp(22px, 3vw, 44px);
+    position: sticky;
+    top: 100vh;
+    padding: calc(var(--wave-h) + 40px) 0 10px;
+    background: var(--primary-bg-color);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px 148px;
+    gap: 28px clamp(24px, 3vw, 40px);
+    padding-bottom: 28px;
+  }
+
+  .has-legal .cols {
+    grid-template-columns: minmax(0, 1fr) 200px 116px 148px;
+  }
+
+  .lead {
+    max-width: 24em;
+    margin-top: 14px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .head {
+    margin-bottom: 13px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--line);
+    font: 600 13.5px/1.3 var(--font-display);
+    letter-spacing: 0.01em;
+    color: var(--primary-text-color);
+  }
+
+  ul,
+  .now {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+    font: 15px/1.5 var(--font-body);
+  }
+
+  /* down the first column, then the second */
+  .pages ul {
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: 1fr;
+  }
+
+  /* muted, fading into the gradient on hover like the site's other text links */
   .link {
+    color: var(--muted);
     text-decoration: none;
-  }
-
-  .container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: 20px 0 15px;
-    line-height: 20px;
-    font-size: 14px;
-    font-family: 'SFMono';
-    color: var(--primary-border-color);
-    cursor: pointer;
-  }
-
-  /* the text sits on the gradient; making it transparent lets the gradient show */
-  p {
-    color: var(--primary-border-color);
     background: var(--gradient-hover);
     -webkit-background-clip: text;
     background-clip: text;
-    transition: color 0.3s ease-out;
+    transition: color 0.25s ease-out;
   }
 
-  .container :global(svg) {
-    transform: translateY(3px);
-    transition: stroke 0.3s;
-  }
-
-  .container:hover p {
+  .link:hover {
     color: transparent;
   }
 
-  .container:hover :global(svg) {
+  /* a little larger than the links. Its own line height is 0, so it stands in a line
+     just like theirs, on the same baseline */
+  .time {
+    font: 500 16.5px/0 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    color: color-mix(in srgb, var(--primary-text-color) 85%, var(--primary-bg-color));
+  }
+
+  .where {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* the small print */
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 28px;
+    padding: 14px 0 15px;
+    border-top: 1px solid var(--line);
+    font: 12.5px var(--font-mono);
+    color: var(--muted);
+  }
+
+  .base p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dot {
+    opacity: 0.6;
+  }
+
+  .source {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* the branch turns with its link */
+  .source :global(svg) {
+    transition: stroke 0.25s;
+  }
+
+  .source:hover :global(svg) {
     stroke: url(#hover-gradient);
+  }
+
+  /* where the side links show, keep clear of them (and of the scroll button) */
+  @media (min-width: 761px) {
+    .wrap {
+      padding-inline: clamp(80px, 7vw, 96px);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .cols {
+      grid-template-columns: 1fr 0.8fr;
+    }
+
+    .has-legal .cols {
+      grid-template-columns: 1fr 0.7fr 0.8fr;
+    }
+
+    .brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* on phones it ends above the scroll button */
+  @media (max-width: 760px) {
+    .footer {
+      padding-bottom: 56px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .cols {
+      grid-template-columns: minmax(0, 1.5fr) 1fr;
+      gap: 24px 28px;
+    }
+
+    .has-legal .cols {
+      grid-template-columns: 1.5fr 1fr;
+    }
+
+    .has-legal .local {
+      grid-column: 1 / -1;
+    }
+
+    .has-legal .now {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 460px) {
+    .built {
+      display: none;
+    }
   }
 </style>

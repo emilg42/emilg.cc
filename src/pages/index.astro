@@ -1,6 +1,6 @@
 ---
 /**
- * Start page: the whoami hero with the photo on soft light, then about, three
+ * Start page: the hero with the photo on soft light, then about, three
  * featured projects (with a link to all of them), skills and contact. The
  * header links scroll to the sections.
  */
@@ -27,15 +27,14 @@ import { tagline, lead } from '../content.js';
       <Glow />
       <div class="wrap grid">
         <div class="intro">
-          <p class="prompt" data-reveal><span>~ $</span> whoami</p>
-          <h1 data-reveal style="--d: 0.08s">Hi, I'm Emil.<Typed text={tagline} gradient class="line" /></h1>
-          <p class="lead" data-reveal style="--d: 0.16s">{lead}</p>
-          <div class="buttons" data-reveal style="--d: 0.24s">
-            <a class="btn solid" href="#projects">View my work <Icon name="arrow-right" /></a>
+          <h1 data-reveal>Hi, I'm Emil.<Typed text={tagline} gradient class="line" /></h1>
+          <p class="lead" data-reveal style="--d: 0.08s">{lead}</p>
+          <div class="buttons" data-reveal style="--d: 0.16s">
+            <a class="btn solid arrow-link" href="#projects">View my work <Icon name="arrow-right" /></a>
             <a class="btn ghost" href="#contact">Get in touch</a>
           </div>
         </div>
-        <div class="photo" data-reveal style="--d: 0.2s">
+        <div class="photo" data-reveal style="--d: 0.12s">
           <Portrait />
         </div>
       </div>
@@ -92,16 +91,6 @@ import { tagline, lead } from '../content.js';
     gap: 72px;
   }
 
-  .prompt {
-    margin-bottom: 22px;
-    font: 15px var(--font-mono);
-    color: var(--muted);
-  }
-
-  .prompt span {
-    color: var(--blend-2-theme-color);
-  }
-
   h1 {
     font-size: clamp(40px, 5.4vw, 74px);
     line-height: 1.04;
@@ -142,7 +131,7 @@ import { tagline, lead } from '../content.js';
     }
   }
 
-  /* the side links would crowd small screens; contact has mail and GitHub */
+  /* the side links would crowd small screens; contact has mail and LinkedIn */
   @media (max-width: 760px) {
     .socials {
       display: none;

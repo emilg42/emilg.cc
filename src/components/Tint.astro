@@ -1,0 +1,33 @@
+---
+/**
+ * The hover colour of the header's icons: under the pointer they take on a little of the
+ * blue-green gradient. This is the gradient to draw one with (fill or stroke: url(#id)),
+ * inside its svg. At rest it has the icon's own colour; how much of the tint shows is
+ * --lit, from 0 to 1 (see Header.astro).
+ */
+---
+
+<linearGradient gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="20" y2="20" {...Astro.props}>
+  <stop class="blue" offset="0"></stop>
+  <stop class="teal" offset="0.55"></stop>
+  <stop class="green" offset="1"></stop>
+</linearGradient>
+
+<style>
+  /* mixed as a color, so browsers that can't mix keep the icon's own */
+  stop {
+    stop-color: currentColor;
+  }
+
+  .blue {
+    color: color-mix(in srgb, var(--gradient-1) calc(var(--lit) * var(--tint)), currentColor);
+  }
+
+  .teal {
+    color: color-mix(in srgb, var(--gradient-2) calc(var(--lit) * var(--tint)), currentColor);
+  }
+
+  .green {
+    color: color-mix(in srgb, var(--gradient-3) calc(var(--lit) * var(--tint)), currentColor);
+  }
+</style>

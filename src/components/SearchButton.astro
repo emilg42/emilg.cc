@@ -1,0 +1,93 @@
+---
+/**
+ * The search button, on the projects pages: a magnifying glass. It spins half round on
+ * its handle when the search opens, and back when it closes, on the theme button's
+ * spring. While the search is open it stands above the dimmed page (see CommandMenu) and
+ * closes it again.
+ */
+import Tint from './Tint.astro';
+---
+
+<button class="search-button" type="button" data-command aria-label="Search" title="Search" aria-haspopup="dialog" aria-expanded="false">
+  <svg
+    class="glass"
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="url(#search-tint)"
+    stroke-width="2"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <Tint id="search-tint" />
+    <mask id="glass-mask">
+      <g transform="rotate(45 11 11)">
+        <ellipse class="rim" cx="11" cy="11" rx="8" ry="8" fill="white"></ellipse>
+        <line x1="4" y1="11" x2="18" y2="11" stroke="white"></line>
+        <ellipse class="hole" cx="11" cy="11" rx="6" ry="6" fill="black"></ellipse>
+      </g>
+    </mask>
+    <ellipse class="lens" cx="11" cy="11" rx="7" ry="7" transform="rotate(45 11 11)" fill-opacity="0"></ellipse>
+    <rect x="2" y="2" width="18" height="18" mask="url(#glass-mask)"></rect>
+    <line x1="16.1" y1="16.1" x2="20" y2="20" stroke="url(#search-tint)"></line>
+  </svg>
+</button>
+
+<script>
+  import { spring } from '../lib/spring.js';
+
+  const button = document.querySelector('.search-button');
+  const [rim, hole, lens] = ['.rim', '.hole', '.lens'].map((part) => button.querySelector(part));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // turned on its handle the lens looks narrower, and at 90° like a line. It catches a
+  // little light on the way. (The rim is a mask of two ellipses, as Chrome draws an
+  // ellipse's stroke less smoothly)
+  const turn = spring({ mass: 5, tension: 250, friction: 35 }, [0], ([deg]) => {
+    const angle = (deg * Math.PI) / 180;
+    const ry = 7 * Math.abs(Math.cos(angle));
+    rim.setAttribute('ry', ry + 1);
+    hole.setAttribute('ry', Math.max(0, ry - 1));
+    lens.setAttribute('ry', ry);
+    lens.setAttribute('fill-opacity', 0.3 * Math.sin(angle) ** 2);
+  });
+
+  document.addEventListener('search-toggle', ({ detail: open }) => {
+    button.title = open ? 'Close search' : 'Search';
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-expanded', String(open));
+    turn[still.matches ? 'set' : 'to']([open ? 180 : 0]);
+  });
+</script>
+
+<style>
+  .search-button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    color: var(--primary-text-color);
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .glass {
+    display: block;
+  }
+
+  /* the dimmed page is dark in both themes. The glass turns light as fast as the page
+     dims; when the search closes both are back at once */
+  :global(html.search-open) .search-button {
+    z-index: 3;
+    color: #f5f6ef;
+    transition:
+      color 0.2s ease-out,
+      --lit 0.2s ease-out;
+  }
+</style>

@@ -10,9 +10,9 @@ const { text, gradient = false, class: className } = Astro.props;
 ---
 
 <span class:list={['typed', className]}>
-  <span class="ghost" aria-hidden="true">{text}<span class="caret"></span></span>
+  <span class="ghost" aria-hidden="true">{text}</span>
   <span class="live">
-    <span class:list={['text', { gradient }]} data-type>{text}</span><span class="caret"></span>
+    <span class:list={['text', { gradient }]} data-type>{text}</span>
   </span>
 </span>
 

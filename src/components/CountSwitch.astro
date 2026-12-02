@@ -1,0 +1,146 @@
+---
+/**
+ * The switch on the privacy pages for the visitor count. Turned off, it leaves
+ * "umami.disabled" in the browser's local storage; Umami's script looks for that
+ * each time before it counts. Without JavaScript nothing is counted, so then it
+ * stands at off.
+ */
+const { lang } = Astro.props;
+
+const texts = {
+  en: { label: 'Count my visits', on: 'on', off: 'off' },
+  de: { label: 'Meine Besuche zählen', on: 'an', off: 'aus' },
+};
+const { label, on, off } = texts[lang];
+---
+
+<button class="count-switch" type="button" role="switch" aria-checked="false" disabled data-on={on} data-off={off}>
+  <span class="track" aria-hidden="true"><span class="knob"></span></span>
+  <span>{label}<span aria-hidden="true">: <span class="state">{off}</span></span></span>
+</button>
+
+{/* right here, so it is drawn as it stands */}
+<script is:inline>
+  {
+    const key = 'umami.disabled';
+    const button = document.querySelector('.count-switch');
+    const show = (on) => {
+      button.setAttribute('aria-checked', String(on));
+      button.querySelector('.state').textContent = on ? button.dataset.on : button.dataset.off;
+    };
+
+    // where the browser keeps nothing, it cannot be turned off here
+    try {
+      show(!localStorage.getItem(key));
+      button.disabled = false;
+    } catch {
+      show(true);
+    }
+
+    button.addEventListener('click', () => {
+      const on = button.getAttribute('aria-checked') !== 'true';
+      try {
+        if (on) localStorage.removeItem(key);
+        else localStorage.setItem(key, '1');
+        show(on);
+      } catch {}
+    });
+  }
+</script>
+
+<style>
+  .count-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 8px 0;
+    border: 0;
+    font: 500 15.5px/1.4 var(--font-display);
+    color: var(--primary-text-color);
+    text-align: left;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .count-switch:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  /* an outline with a knob in it, as plain as the language key; the gradient fades in
+     when it is on */
+  .track {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 24px;
+    border-radius: 12px;
+  }
+
+  .track::before,
+  .track::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .track::before {
+    background: var(--gradient-hover);
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+  }
+
+  .track::after {
+    border: 1.5px solid color-mix(in srgb, var(--primary-text-color) 50%, transparent);
+    transition: border-color 0.2s ease-out;
+  }
+
+  .knob {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--primary-text-color) 75%, transparent);
+    transition:
+      transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 0.2s ease-out;
+  }
+
+  [aria-checked='true'] .track::before {
+    opacity: 1;
+  }
+
+  [aria-checked='true'] .track::after {
+    border-color: transparent;
+  }
+
+  [aria-checked='true'] .knob {
+    background: var(--secondary-bg-color);
+    transform: translateX(16px);
+  }
+
+  .count-switch:focus-visible .track {
+    outline: 2px solid var(--hover-2);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .count-switch[aria-checked='false']:enabled:hover .track::after {
+      border-color: var(--hover-2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track::before,
+    .track::after,
+    .knob {
+      transition: none;
+    }
+  }
+</style>

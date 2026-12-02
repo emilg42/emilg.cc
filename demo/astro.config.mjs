@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import codeTheme from './code-theme.mjs';
+import codeTheme from '../src/lib/code-theme.js';
 
 // Side-by-side previews of design proposals (npm run demo).
 // Separate from the site: nothing in demo/ is built or deployed.

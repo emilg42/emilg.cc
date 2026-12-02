@@ -1,8 +1,8 @@
 ---
-const { title, description } = Astro.props;
+const { title, description, lang = 'en' } = Astro.props;
 ---
 
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -99,13 +99,19 @@ const { title, description } = Astro.props;
     --line: rgb(136 146 176 / 0.16);
     --card: rgb(255 255 255 / 0.03);
     --muted: color-mix(in srgb, var(--primary-text-color) 66%, var(--secondary-bg-color));
-    --gradient: linear-gradient(90deg, #3d8fb0, #41a7a8 35%, #46bb93 65%, #8fcb76);
+    --gradient-1: #3d8fb0;
+    --gradient-2: #41a7a8;
+    --gradient-3: #46bb93;
+    --gradient: linear-gradient(90deg, var(--gradient-1), var(--gradient-2) 35%, var(--gradient-3) 65%, #8fcb76);
 
     /* hovers: the blue-to-teal part of the gradient, softened toward the text colour */
-    --hover-1: color-mix(in srgb, #3d8fb0 70%, var(--primary-text-color));
-    --hover-2: color-mix(in srgb, #41a7a8 70%, var(--primary-text-color));
-    --hover-3: color-mix(in srgb, #46bb93 70%, var(--primary-text-color));
+    --hover-1: color-mix(in srgb, var(--gradient-1) 70%, var(--primary-text-color));
+    --hover-2: color-mix(in srgb, var(--gradient-2) 70%, var(--primary-text-color));
+    --hover-3: color-mix(in srgb, var(--gradient-3) 70%, var(--primary-text-color));
     --gradient-hover: linear-gradient(90deg, var(--hover-1), var(--hover-2) 55%, var(--hover-3));
+
+    /* and how much of it the header's icons take on (see Tint.astro) */
+    --tint: 36%;
   }
 
   /* light theme, toggled via <html data-theme="light"> */
@@ -119,6 +125,9 @@ const { title, description } = Astro.props;
     --header-bg: rgb(242 237 237 / 0.88);
     --line: rgb(54 53 55 / 0.1);
     --card: rgb(255 255 255 / 0.75);
+
+    /* dark icons need a little more of it to show */
+    --tint: 42%;
   }
 
   /* globally used fonts ~ served as static assets */
@@ -162,6 +171,7 @@ const { title, description } = Astro.props;
   }
 
   body {
+    min-height: 100svh;
     font-family: var(--font-body);
     color: var(--primary-text-color);
     background: var(--secondary-bg-color);
@@ -214,23 +224,6 @@ const { title, description } = Astro.props;
     background-clip: text;
   }
 
-  .caret {
-    display: inline-block;
-    width: 0.07em;
-    height: 0.82em;
-    margin-left: 0.06em;
-    vertical-align: -0.04em;
-    border-radius: 2px;
-    background: #8fcb76;
-    animation: caret 1s steps(1) infinite;
-  }
-
-  @keyframes caret {
-    50% {
-      opacity: 0;
-    }
-  }
-
   /* buttons: solid in the text color, or an outline */
   .btn {
     position: relative;
@@ -275,12 +268,39 @@ const { title, description } = Astro.props;
     border-color: color-mix(in srgb, var(--primary-text-color) 45%, transparent);
   }
 
-  .btn .icon {
-    transition: transform 0.25s;
+  /* arrows in links and buttons: on hover the arrow grows by 2px. Its tail stays, the
+     line draws out and the tip moves on (3 of the icon's 24 units, at 16px) */
+  .arrow-link .icon :is(line, polyline) {
+    transform-origin: 5px 12px;
+    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  .btn:hover .icon {
+  .arrow-link:is(:hover, :focus-visible) .icon line {
+    transform: scaleX(1.214);
+  }
+
+  .arrow-link:is(:hover, :focus-visible) .icon polyline {
     transform: translateX(3px);
+  }
+
+  /* an arrow to the left grows to the left */
+  .arrow-link.left .icon :is(line, polyline) {
+    transform-origin: 19px 12px;
+  }
+
+  .arrow-link.left:is(:hover, :focus-visible) .icon polyline {
+    transform: translateX(-3px);
+  }
+
+  /* a text link with an arrow has an unseen, slightly bigger area to hover */
+  a.arrow-link:not(.btn) {
+    position: relative;
+  }
+
+  a.arrow-link:not(.btn)::before {
+    content: '';
+    position: absolute;
+    inset: -10px -14px;
   }
 
   .card {
@@ -328,10 +348,6 @@ const { title, description } = Astro.props;
       opacity: 1;
       transform: none;
       transition: none;
-    }
-
-    .caret {
-      animation: none;
     }
   }
 

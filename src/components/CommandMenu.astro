@@ -1,9 +1,10 @@
 ---
 /**
  * Search for the projects pages: a prompt that filters the projects (and
- * articles) as you type. Opens with the search button, ⌘K / Ctrl K or "/";
- * arrow keys move, Enter opens, Escape or a click outside closes. The results
- * are plain links, so clicking always works.
+ * articles) as you type. The search button opens and closes it; arrow keys
+ * move, Enter opens, Escape or a click outside closes. The results are plain
+ * links, so clicking always works. It lies in the header, under the search
+ * button, so the button stays in full view while the page is dimmed.
  */
 import Icon from './Icon.astro';
 import { getEntries } from '../lib/projects.js';
@@ -43,6 +44,7 @@ const entries = await getEntries();
 </div>
 
 <script>
+  const root = document.documentElement;
   const box = document.querySelector('.search-box');
   const input = box.querySelector('input');
   const items = [...box.querySelectorAll('.results li')];
@@ -70,22 +72,28 @@ const entries = await getEntries();
     select(0);
   };
 
+  // for the search button
+  const tell = (open) => document.dispatchEvent(new CustomEvent('search-toggle', { detail: open }));
+
   const open = () => {
-    if (!box.hidden) return;
-    opener = document.activeElement;
+    // who uses the keyboard gets back to the button afterwards
+    opener = document.activeElement.matches(':focus-visible') ? document.activeElement : null;
     input.value = '';
     box.hidden = false;
-    document.documentElement.classList.add('search-open');
+    root.style.setProperty('--scrollbar', `${innerWidth - root.clientWidth}px`);
+    root.classList.add('search-open');
     filter();
     input.focus();
+    tell(true);
     window.umami?.track('search-open');
   };
 
   const close = () => {
     if (box.hidden) return;
     box.hidden = true;
-    document.documentElement.classList.remove('search-open');
-    opener?.focus?.();
+    root.classList.remove('search-open');
+    tell(false);
+    opener?.focus();
   };
 
   input.addEventListener('input', filter);
@@ -101,26 +109,15 @@ const entries = await getEntries();
   items.forEach((item, i) => item.addEventListener('pointermove', () => shown[index] !== item && select(shown.indexOf(item))));
   box.querySelector('[data-close]').addEventListener('click', close);
 
-  document.addEventListener('keydown', (event) => {
-    const typing = /^(input|textarea|select)$/i.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      box.hidden ? open() : close();
-    } else if (event.key === 'Escape') {
-      close();
-    } else if (event.key === '/' && box.hidden && !typing) {
-      event.preventDefault();
-      open();
-    }
-  });
-  document.querySelectorAll('[data-command]').forEach((button) => button.addEventListener('click', open));
+  document.addEventListener('keydown', ({ key }) => key === 'Escape' && close());
+  document.querySelectorAll('[data-command]').forEach((button) => button.addEventListener('click', () => (box.hidden ? open() : close())));
 </script>
 
 <style>
   .search-box {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: 2;
     display: grid;
     justify-items: center;
     align-items: start;
@@ -132,9 +129,24 @@ const entries = await getEntries();
     display: none;
   }
 
-  /* no scrolling the page behind it */
+  /* no scrolling the page behind it; the room a scrollbar took up stays free, so nothing
+     moves sideways */
   :global(html.search-open) {
     overflow: hidden;
+  }
+
+  :global(html.search-open body) {
+    padding-right: var(--scrollbar);
+  }
+
+  :global(html.search-open .scroll-button) {
+    margin-right: var(--scrollbar);
+  }
+
+  /* the header, and the search in it, above everything else on the page */
+  :global(html.search-open .site-header) {
+    right: var(--scrollbar);
+    z-index: 100;
   }
 
   .scrim {
@@ -142,7 +154,20 @@ const entries = await getEntries();
     inset: 0;
     background: rgb(12 13 17 / 0.5);
     backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
+    animation: dim 0.2s ease-out;
+  }
+
+  @keyframes dim {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* the prefixed blur for Safari before 18, apart from the standard one (see Header.astro) */
+  @supports not (backdrop-filter: blur(1px)) {
+    .scrim {
+      -webkit-backdrop-filter: blur(3px);
+    }
   }
 
   .panel {
@@ -313,6 +338,7 @@ const entries = await getEntries();
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .scrim,
     .panel {
       animation: none;
     }
