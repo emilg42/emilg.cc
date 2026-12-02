@@ -35,15 +35,36 @@ const { title, description, lang = 'en' } = Astro.props;
       } catch {}
     </script>
 
-    {/* visitor stats: Umami (cookieless, no banner), built site on emilg.cc only */}
+    {/* visitor stats: Umami (cookieless, no banner), built site on emilg.cc only. Before it
+        counts a page it calls announce, which tells a small worker about a visit from
+        outside; the worker posts it to Discord */}
     {import.meta.env.PROD && (
-      <script
-        is:inline
-        defer
-        src="https://cloud.umami.is/script.js"
-        data-website-id="7a841f0c-eda8-4a11-95c1-84ab6d0eded0"
-        data-domains="emilg.cc"
-      ></script>
+      <Fragment>
+        <script is:inline>
+          window.announce = (type, payload) => {
+            try {
+              const inside = document.referrer.startsWith(`${location.origin}/`);
+              if (type === 'event' && !payload.name && !inside) {
+                const visit = new URLSearchParams({ path: location.pathname });
+                if (document.referrer) visit.set('from', new URL(document.referrer).hostname);
+                new URLSearchParams(location.search).forEach((value, key) => {
+                  if (/^utm_(source|medium|campaign)$/.test(key)) visit.set(key, value.slice(0, 40));
+                });
+                navigator.sendBeacon('https://hello.emil-goldbach.workers.dev/', visit);
+              }
+            } catch {}
+            return payload;
+          };
+        </script>
+        <script
+          is:inline
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="7a841f0c-eda8-4a11-95c1-84ab6d0eded0"
+          data-domains="emilg.cc"
+          data-before-send="announce"
+        ></script>
+      </Fragment>
     )}
   </head>
   <body>

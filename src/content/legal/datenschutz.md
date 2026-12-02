@@ -28,6 +28,14 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: mein Interesse, die Seite anhand
 
 {count-switch}
 
+## Hinweis auf Besuche
+
+Kommst du von außen auf diese Seite, meldet dein Browser die aufgerufene Seite, die Website, von der du kommst, und Kampagnenangaben aus der Adresse (utm_source, utm_medium, utm_campaign) an ein kleines Programm bei Cloudflare. Das Programm ergänzt den Zeitpunkt, Land und Region, die Cloudflare aus deiner IP-Adresse ableitet, sowie Gerätetyp, Betriebssystem und Browser aus der Browserkennung, sortiert Bots aus und schickt mir das als Nachricht in meinen privaten Kanal bei Discord. Deine IP-Adresse steht nicht in der Nachricht. Protokolle dieser Meldungen bewahrt Cloudflare drei Tage für mich auf; die Nachrichten lösche ich, sobald ich sie nicht mehr brauche.
+
+Anbieter: Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA. Das Programm und seine Protokolle betreibt Cloudflare in meinem Auftrag, für Betrieb und Schutz seines Netzes ist es selbst verantwortlich. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO); fällt die Zertifizierung weg, gelten die EU-Standardvertragsklauseln im [Auftragsverarbeitungsvertrag von Cloudflare](https://www.cloudflare.com/cloudflare-customer-dpa/). Discord betreibt die Discord Netherlands B.V., Schiphol Boulevard 195, 1118 BG Schiphol, Niederlande, mit der Discord Inc., 444 De Haro Street #200, San Francisco, CA 94107, USA; auch Discord gibt an, nach dem Data Privacy Framework zertifiziert zu sein. Daten können in beiden Fällen in die USA gelangen. Mehr in der [Datenschutzerklärung von Discord](https://discord.com/privacy).
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: mein Interesse, zeitnah zu erfahren, woher Besuche kommen und womit die Seite genutzt wird. Schaltest du oben die Zählung aus oder blockierst du Skripte von cloud.umami.is, wird auch nichts gemeldet.
+
 ## Keine Cookies
 
 Diese Seite setzt keine Cookies. Schaltest du zwischen hell und dunkel um, wird deine Wahl im lokalen Speicher deines Browsers abgelegt, damit sie beim nächsten Besuch gilt (§ 25 Abs. 2 Nr. 2 TDDDG). Schriften und Bilder kommen von dieser Seite selbst. Links zu GitHub, X und LinkedIn sind einfache Links: Diese Anbieter erhalten erst Daten, wenn du darauf klickst.

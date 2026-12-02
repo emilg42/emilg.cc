@@ -28,6 +28,14 @@ Legal basis: Art. 6 (1) (f) GDPR, my interest in improving the site based on how
 
 {count-switch}
 
+## Visit notifications
+
+When you come to this site from outside, your browser reports the page you opened, the website you came from and campaign details in the address (utm_source, utm_medium, utm_campaign) to a small program at Cloudflare. The program adds the time, the country and region Cloudflare derives from your IP address, and the device type, operating system and browser from the user agent, leaves out bots and sends this to me as a message in my private channel on Discord. Your IP address is not part of the message. Cloudflare keeps logs of these reports for me for three days; I delete the messages once I no longer need them.
+
+Provider: Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA. Cloudflare runs the program and its logs on my behalf and is itself responsible for operating and protecting its network. Cloudflare is certified under the EU-US Data Privacy Framework (Art. 45 GDPR); should the certification lapse, the EU standard contractual clauses in [Cloudflare's data processing addendum](https://www.cloudflare.com/cloudflare-customer-dpa/) apply. Discord is run by Discord Netherlands B.V., Schiphol Boulevard 195, 1118 BG Schiphol, Netherlands, with Discord Inc., 444 De Haro Street #200, San Francisco, CA 94107, USA; Discord also states that it is certified under the Data Privacy Framework. In both cases data may be transferred to the USA. More in [Discord's privacy policy](https://discord.com/privacy).
+
+Legal basis: Art. 6 (1) (f) GDPR, my interest in learning promptly where visits come from and what the site is used with. If you turn off the counting above or block scripts from cloud.umami.is, nothing is reported either.
+
 ## No cookies
 
 This site sets no cookies. If you switch between light and dark, your choice is kept in your browser's local storage so that it still applies on your next visit (§ 25 (2) no. 2 TDDDG). Fonts and images come from this site. Links to GitHub, X and LinkedIn are plain links: these providers receive data only when you click.
