@@ -2,18 +2,22 @@
 /**
  * The legal pages (imprint, privacy) in English and German, from
  * src/content/legal/; the language key in the header leads from one language to
- * the other. The address (see lib/address.js) and the switch for the visitor
- * count are put into the text here. Drafts carry a note and only show in dev, so
- * nothing incomplete goes live.
+ * the other. Privacy is set like a project page, with "On this page" beside its
+ * numbered sections; the imprint is one card. The address (see lib/address.js)
+ * and the switch for the visitor count are put into the text here. Drafts carry
+ * a note and only show in dev, so nothing incomplete goes live.
  */
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SocialMenu from '../components/SocialMenu.astro';
 import ScrollButton from '../components/ScrollButton.astro';
+import DotField from '../components/DotField.astro';
+import Icon from '../components/Icon.astro';
+import Toc from '../components/Toc.astro';
 import CountSwitch from '../components/CountSwitch.astro';
 import { getLegal } from '../lib/legal.js';
-import { fillIn } from '../lib/address.js';
+import { keep, sectionsOf } from '../lib/legal-text.js';
 
 export async function getStaticPaths() {
   const entries = await getLegal();
@@ -21,36 +25,65 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { title, lang, draft } = entry.data;
+const { title, heading = title, lang, page, updated, lead, draft } = entry.data;
+const { headings } = entry.rendered.metadata;
+const sections = sectionsOf(entry.rendered.html);
+const german = lang === 'de';
 
-// no line breaks inside “Art. 6”, “§ 25” or “E-Mail”
-const keep = (html) =>
-  html
-    .replace(/(§|\b(?:Art|Abs|Nr|lit|no)\.) (?=[\w(])/g, '$1&nbsp;')
-    .replace(/\bE-Mail\b/g, '<span class="whole">$&</span>');
-
-const [text, rest] = keep(fillIn(entry.rendered.html)).split('<p>{count-switch}</p>');
+// privacy has numbers and "On this page", the imprint has icons
+const privacy = page === 'privacy';
+const icons = ['pin', 'mail'];
 ---
 
-<Layout title={`${title} · emilg.cc`} lang={lang}>
+<Layout title={`${heading.replaceAll('­', '')} · emilg.cc`} lang={lang}>
   <Header />
-  <main class="page">
-    <div class="wrap narrow">
-      {draft && (
-        <p class="draft" lang="en">
-          Draft, only shown in dev. Check the text and take out “draft” in src/content/legal/{entry.id}.md.
-        </p>
+  <main class:list={['page', page]}>
+    <DotField />
+    <div class:list={['wrap', 'layout', { 'has-toc': privacy }]}>
+      {privacy && (
+        <aside class="side">
+          <Toc headings={headings} title={german ? 'Auf dieser Seite' : 'On this page'} />
+        </aside>
       )}
-      <h1>{title}</h1>
-      <div class="text">
-        <Fragment set:html={text} />
-        {rest && (
-          <>
-            <CountSwitch lang={lang} />
-            <Fragment set:html={rest} />
-          </>
+
+      <article>
+        {draft && (
+          <p class="draft" lang="en">
+            Draft, only shown in dev. Check the text and take out “draft” in src/content/legal/{entry.id}.md.
+          </p>
         )}
-      </div>
+        <p class="eyebrow">{german ? 'rechtliches' : 'legal'}</p>
+        <h1>{heading}</h1>
+        <p class="lead" set:html={keep(lead)} />
+        {updated && <p class="updated">{updated}</p>}
+
+        <div class="parts">
+          {sections.map(({ id, title, text, rest }, i) => (
+            <section class="part" aria-labelledby={id}>
+              <h2 id={id}>
+                {privacy ? (
+                  <span class="no">{i + 1}</span>
+                ) : (
+                  <span class="tile">
+                    <Icon name={icons[i]} />
+                  </span>
+                )}
+                {' '}
+                <span set:html={title} />
+              </h2>
+              <div class="text">
+                <Fragment set:html={text} />
+                {rest !== undefined && (
+                  <>
+                    <CountSwitch lang={lang} />
+                    <Fragment set:html={rest} />
+                  </>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      </article>
     </div>
   </main>
   <Footer lang={lang} />
@@ -62,11 +95,28 @@ const [text, rest] = keep(fillIn(entry.rendered.html)).split('<p>{count-switch}<
 
 <style>
   .page {
+    position: relative;
     padding: calc(var(--header-h) + 56px) 0 120px;
   }
 
-  .narrow {
-    max-width: 720px;
+  .layout {
+    position: relative;
+    display: grid;
+    justify-content: center;
+    grid-template-columns: minmax(0, 720px);
+  }
+
+  .layout.has-toc {
+    grid-template-columns: 220px minmax(0, 720px);
+    gap: 72px;
+  }
+
+  article {
+    min-width: 0;
+  }
+
+  article :global(.whole) {
+    white-space: nowrap;
   }
 
   .draft {
@@ -79,13 +129,86 @@ const [text, rest] = keep(fillIn(entry.rendered.html)).split('<p>{count-switch}<
   }
 
   h1 {
-    font-size: clamp(36px, 5vw, 52px);
+    font-size: clamp(36px, 5vw, 54px);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+  }
+
+  .lead {
+    max-width: 36em;
+    margin-top: 18px;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .updated {
+    margin-top: 22px;
+    font: 13px var(--font-mono);
+    color: var(--muted);
+  }
+
+  /* the sections of the privacy page, with a line above each */
+  .privacy .part {
+    margin-top: 40px;
+    padding-top: 36px;
+    border-top: 1px solid var(--line);
+  }
+
+  .privacy h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 16px;
+    font-size: 25px;
+  }
+
+  .no {
+    font: 500 14px var(--font-mono);
+    letter-spacing: 0;
+    color: var(--blend-3-theme-color);
+  }
+
+  /* the imprint: one card with two rows, like the contact card on the start page */
+  .imprint .parts {
+    margin-top: 40px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+
+  .imprint .part {
+    position: relative;
+    padding: 22px 24px 24px 82px;
+  }
+
+  .imprint .part + .part {
+    border-top: 1px solid var(--line);
+  }
+
+  .imprint h2 {
+    font: 13.5px/1.5 var(--font-body);
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .tile {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: var(--blend-3-theme-color);
+    background: rgb(65 160 174 / 0.12);
   }
 
   /* the text, in the same strength as the projects' texts */
   .text {
     --link: var(--blend-3-theme-color);
-    margin-top: 28px;
     font-size: 16.5px;
     line-height: 1.7;
     color: color-mix(in srgb, var(--primary-text-color) 86%, var(--secondary-bg-color));
@@ -97,23 +220,22 @@ const [text, rest] = keep(fillIn(entry.rendered.html)).split('<p>{count-switch}<
     --link: color-mix(in srgb, var(--blend-3-theme-color) 60%, var(--primary-text-color));
   }
 
-  .text :global(h2) {
-    margin: 32px 0 6px;
-    font-size: 19px;
-    letter-spacing: -0.01em;
-    color: var(--primary-text-color);
+  .imprint .text {
+    margin-top: 2px;
+    font-size: 17px;
+    line-height: 1.65;
   }
 
-  .text :global(p + p) {
-    margin-top: 12px;
+  .text > :global(* + *) {
+    margin-top: 14px;
+  }
+
+  .text > :global(.count-switch) {
+    margin-top: 20px;
   }
 
   .text :global(p) {
     text-wrap: pretty;
-  }
-
-  .text :global(.whole) {
-    white-space: nowrap;
   }
 
   .text :global(a) {
@@ -132,27 +254,162 @@ const [text, rest] = keep(fillIn(entry.rendered.html)).split('<p>{count-switch}<
     color: transparent;
   }
 
-  /* the right to object is the one bold text; it stands out from the others */
   .text :global(strong) {
-    display: block;
-    margin-top: 10px;
-    padding-left: 18px;
-    border-left: 2px solid var(--blend-3-theme-color);
-    font-weight: 650;
+    font-weight: 600;
     color: var(--primary-text-color);
+  }
+
+  .imprint .text :global(strong) {
+    font: 600 20px/1.5 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* facts: provider, legal basis and so on */
+  .text :global(.facts) {
+    margin-block: 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: 15px;
+    line-height: 1.6;
+    background: var(--card);
+  }
+
+  .text :global(.facts:last-child) {
+    margin-bottom: 0;
+  }
+
+  .text :global(.facts > div) {
+    display: grid;
+    grid-template-columns: 172px minmax(0, 1fr);
+    gap: 2px 20px;
+    padding: 11px 18px;
+  }
+
+  .text :global(.facts > div + div) {
+    border-top: 1px solid var(--line);
+  }
+
+  .text :global(dt) {
+    font: 12.5px/24px var(--font-mono);
+    color: var(--muted);
+  }
+
+  .text :global(dd p + p) {
+    margin-top: 8px;
+  }
+
+  /* the rights, as chips */
+  .text :global(ul) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 18px;
+    list-style: none;
+  }
+
+  .text :global(li) {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--primary-text-color);
+    background: var(--card);
+  }
+
+  .text :global(.art) {
+    margin-left: 6px;
+    font: 12.5px var(--font-mono);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* the right to object, set apart from everything else */
+  .text :global(blockquote) {
+    padding: 22px 26px;
+    border: 1.5px solid transparent;
+    border-radius: 16px;
+    color: var(--primary-text-color);
+    background:
+      linear-gradient(rgb(65 160 174 / 0.07), rgb(65 160 174 / 0.07)) padding-box,
+      linear-gradient(var(--secondary-bg-color), var(--secondary-bg-color)) padding-box,
+      linear-gradient(100deg, color-mix(in srgb, var(--hover-1) 70%, transparent), color-mix(in srgb, var(--hover-3) 70%, transparent))
+        border-box;
   }
 
   /* where the side links show, keep clear of them */
   @media (min-width: 761px) {
-    .narrow {
+    .layout {
       padding-inline: clamp(80px, 7vw, 96px);
     }
   }
 
-  /* the side links would crowd small screens */
+  /* in a low window the list would not fit; there it scrolls away with the page */
+  @media (max-height: 560px) {
+    .side :global(.toc) {
+      position: static;
+    }
+  }
+
+  @media (max-width: 1080px) {
+    .layout.has-toc {
+      grid-template-columns: minmax(0, 720px);
+    }
+
+    .side {
+      display: none;
+    }
+  }
+
   @media (max-width: 760px) {
+    .lead {
+      font-size: 18px;
+    }
+
+    /* the side links would crowd small screens */
     .socials {
       display: none;
+    }
+
+    /* only long words are divided, and no names */
+    @supports (hyphenate-limit-chars: 12 5 5) or (-webkit-hyphenate-limit-before: 5) {
+      .text {
+        -webkit-hyphens: auto;
+        hyphens: auto;
+        -webkit-hyphenate-limit-before: 5;
+        -webkit-hyphenate-limit-after: 5;
+        hyphenate-limit-chars: 12 5 5;
+      }
+
+      .text :global(a) {
+        -webkit-hyphens: manual;
+        hyphens: manual;
+      }
+    }
+  }
+
+  @media (max-width: 620px) {
+    .text :global(.facts > div) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .text :global(dt) {
+      line-height: 1.5;
+    }
+
+    .text :global(ul) {
+      display: grid;
+    }
+
+    .text :global(li) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .text :global(.art) {
+      margin-left: 0;
     }
   }
 </style>

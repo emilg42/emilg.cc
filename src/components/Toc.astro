@@ -4,15 +4,16 @@
  * section you are reading. Clicking a heading jumps there and marks it right
  * away; the marker then stays on it until you scroll yourself. Only shown
  * when there are at least three headings.
+ *   title: what stands over the list
  */
-const { headings = [] } = Astro.props;
+const { headings = [], title = 'On this page' } = Astro.props;
 const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
 {
   items.length >= 3 && (
-    <nav class="toc" aria-label="On this page">
-      <p class="title">On this page</p>
+    <nav class="toc" aria-label={title}>
+      <p class="title">{title}</p>
       <ol>
         {items.map((heading) => (
           <li class:list={{ sub: heading.depth === 3 }}>

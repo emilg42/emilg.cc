@@ -2,9 +2,12 @@
 title: Imprint
 lang: en
 page: imprint
+lead: Provider identification for the website emilg.cc
 ---
 
-Emil Goldbach\
+## Provider
+
+**Emil Goldbach**\
 {IMPRINT_STREET}\
 {IMPRINT_POSTCODE} Munich\
 Germany

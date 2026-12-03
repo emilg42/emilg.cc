@@ -2,9 +2,12 @@
 title: Impressum
 lang: de
 page: imprint
+lead: Anbieterkennzeichnung für die Website emilg.cc
 ---
 
-Emil Goldbach\
+## Anbieter
+
+**Emil Goldbach**\
 {IMPRINT_STREET}\
 {IMPRINT_POSTCODE} München\
 Deutschland

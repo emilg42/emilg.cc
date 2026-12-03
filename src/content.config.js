@@ -27,9 +27,12 @@ const projects = defineCollection({
 const legal = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/legal' }),
   schema: z.object({
-    title: z.string(),
+    title: z.string(), // short, for the footer
+    heading: z.string().optional(), // over the page, if it is not the title
     lang: z.enum(['en', 'de']),
     page: z.enum(['imprint', 'privacy']), // which page it is, the same in both languages
+    updated: z.string().optional(),
+    lead: z.string(),
     draft: z.boolean().default(false),
   }),
 });

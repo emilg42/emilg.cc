@@ -1,61 +1,100 @@
 ---
 title: Datenschutz
+heading: "Datenschutz\u00ADerklärung"
 lang: de
 page: privacy
+updated: 'Stand: Dezember 2026'
+lead: Diese Datenschutzerklärung informiert Sie darüber, welche personenbezogenen Daten beim Besuch dieser Website und bei der Kontaktaufnahme per E-Mail verarbeitet werden, zu welchen Zwecken dies geschieht und welche Rechte Ihnen zustehen.
 ---
 
-Stand: Dezember 2026
+## Verantwortlicher
 
-## Verantwortlich
+Verantwortlicher für die Datenverarbeitung auf dieser Website im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:
 
-Emil Goldbach, Anschrift im [Impressum](/impressum). E-Mail: [contact@emilg.cc](mailto:contact@emilg.cc)
+- **Name:** Emil Goldbach
+- **Anschrift:** siehe [Impressum](/impressum)
+- **E-Mail:** [contact@emilg.cc](mailto:contact@emilg.cc)
 
 ## Hosting
 
-Diese Seite ist statisch und liegt bei GitHub Pages. Beim Aufruf verarbeitet GitHub deine IP-Adresse und die Angaben, die dein Browser mitsendet, um die Seite auszuliefern und zu schützen. Ich habe keinen Zugriff auf diese Protokolle; wie lange sie gespeichert werden, legt GitHub fest.
+Diese Website ist statisch und wird über GitHub Pages bereitgestellt. Beim Aufruf verarbeitet GitHub Ihre IP-Adresse und die von Ihrem Browser übermittelten Angaben, um die Website auszuliefern und zu schützen. Auf die dabei entstehenden Protokolle hat der Verantwortliche keinen Zugriff.
 
-Anbieter: GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande, und GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. Daten können in die USA gelangen. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO) und nutzt die EU-Standardvertragsklauseln. Mehr im [Privacy Statement von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Anbieter:** GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande, und GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und erreichbaren Website)
+- **Speicherdauer:** Die Speicherdauer der Protokolle wird von GitHub festgelegt.
+- **Drittlandübermittlung:** Eine Übermittlung in die USA ist möglich. GitHub ist nach dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO) und verwendet die EU-Standardvertragsklauseln.
+- **Weitere Informationen:** [Privacy Statement von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
-Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: mein Interesse an einer sicheren und erreichbaren Website.
+## Webanalyse
 
-## Besuchsstatistik
+Zur Auswertung der Nutzung dieser Website werden Seitenaufrufe und einzelne Klicks erfasst, etwa auf Menüpunkte, Links, die Suche oder den Hell/Dunkel-Schalter. Hierfür wird Umami Cloud ohne Cookies eingesetzt. Ein Skript liest dazu Adresse und Titel der Seite, die verweisende Seite, die Bildschirmgröße und die Sprache aus Ihrem Browser aus. Aus der Anfrage ergeben sich zudem Browser, Betriebssystem, Gerätetyp und ein ungefährer Standort (Land, Region, Stadt).
 
-Ich zähle Seitenaufrufe und einzelne Klicks, etwa auf Menüpunkte, Links, die Suche oder den Hell/Dunkel-Schalter, um zu sehen, was genutzt wird. Dafür nutze ich Umami Cloud, ohne Cookies. Anbieter ist die Umami Software, Inc., 28 Geary St, Suite 650 #243, San Francisco, Kalifornien, USA; sie verarbeitet die Daten in meinem Auftrag. Ein Skript liest dafür Adresse und Titel der Seite, die verweisende Seite, die Bildschirmgröße und die Sprache aus deinem Browser aus. Aus der Anfrage ergeben sich Browser, Betriebssystem, Gerätetyp und ein ungefährer Standort (Land, Region, Stadt).
+Aus IP-Adresse, Browserkennung und einem monatlich wechselnden Wert bildet Umami eine Kennung, die Aufrufe innerhalb dieses Zeitraums zusammenfasst. Ihre IP-Adresse ist nicht Bestandteil der Statistik, kann jedoch in Sicherheitsprotokollen von Umami und dessen Dienstleistern enthalten sein.
 
-Aus IP-Adresse, Browserkennung und einem monatlich wechselnden Wert bildet Umami eine Kennung, die Aufrufe in diesem Zeitraum zusammenfasst. Deine IP-Adresse steht nicht in der Statistik, kann aber in Sicherheitsprotokollen von Umami und dessen Dienstleistern vorkommen. Die Statistikdaten werden in der EU gespeichert und nach sechs Monaten gelöscht, Sicherungskopien nach ihren eigenen Fristen.
+- **Anbieter:** Umami Software, Inc., 28 Geary St, Suite 650 #243, San Francisco, Kalifornien, USA, als Auftragsverarbeiter (Art. 28 DSGVO)
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Verbesserung der Website anhand ihrer Nutzung)
+- **Speicherdauer:** Die Statistikdaten werden in der EU gespeichert und nach sechs Monaten gelöscht. Für Sicherungskopien gelten eigene Fristen.
+- **Drittlandübermittlung:** Eine Übermittlung in die USA ist möglich. Grundlage hierfür sind die EU-Standardvertragsklauseln im [Auftragsverarbeitungsvertrag von Umami](https://umami.is/dpa).
 
-Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: mein Interesse, die Seite anhand der Nutzung zu verbessern. Daten können in die USA gelangen; Grundlage dafür sind die EU-Standardvertragsklauseln im [Auftragsverarbeitungsvertrag von Umami](https://umami.is/dpa). Du kannst die Zählung verhindern, indem du Skripte von cloud.umami.is in deinem Browser blockierst oder die Zählung hier ausschaltest. Deine Wahl wird dann im lokalen Speicher deines Browsers abgelegt, damit sie beim nächsten Besuch gilt (§ 25 Abs. 2 Nr. 2 TDDDG).
+Sie können die Erfassung verhindern, indem Sie Skripte von cloud.umami.is in Ihrem Browser blockieren oder die Erfassung mit dem folgenden Schalter deaktivieren. Wenn Sie den Schalter verwenden, wird Ihre Auswahl im lokalen Speicher Ihres Browsers gespeichert, damit sie bei Ihrem nächsten Besuch weiterhin gilt (§ 25 Abs. 2 Nr. 2 TDDDG).
 
 {count-switch}
 
-## Hinweis auf Besuche
+## Benachrichtigung über Besuche
 
-Kommst du von außen auf diese Seite, meldet dein Browser die aufgerufene Seite, die Website, von der du kommst, und Kampagnenangaben aus der Adresse (utm_source, utm_medium, utm_campaign) an ein kleines Programm bei Cloudflare. Das Programm ergänzt den Zeitpunkt, Land und Region, die Cloudflare aus deiner IP-Adresse ableitet, sowie Gerätetyp, Betriebssystem und Browser aus der Browserkennung, sortiert Bots aus und schickt mir das als Nachricht in meinen privaten Kanal bei Discord. Deine IP-Adresse steht nicht in der Nachricht. Protokolle dieser Meldungen bewahrt Cloudflare drei Tage für mich auf; die Nachrichten lösche ich, sobald ich sie nicht mehr brauche.
+Gelangen Sie von außerhalb auf diese Website, übermittelt Ihr Browser die aufgerufene Seite, die verweisende Website und Kampagnenangaben aus der Adresse (utm_source, utm_medium, utm_campaign) an ein Programm, das bei Cloudflare betrieben wird. Das Programm ergänzt den Zeitpunkt, Land und Region, die Cloudflare aus Ihrer IP-Adresse ableitet, sowie Gerätetyp, Betriebssystem und Browser aus der Browserkennung. Es sortiert Bots aus und übermittelt die Angaben als Nachricht an einen privaten Discord-Kanal des Verantwortlichen. Ihre IP-Adresse ist nicht Bestandteil der Nachricht.
 
-Anbieter: Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA. Das Programm und seine Protokolle betreibt Cloudflare in meinem Auftrag, für Betrieb und Schutz seines Netzes ist es selbst verantwortlich. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO); fällt die Zertifizierung weg, gelten die EU-Standardvertragsklauseln im [Auftragsverarbeitungsvertrag von Cloudflare](https://www.cloudflare.com/cloudflare-customer-dpa/). Discord betreibt die Discord Netherlands B.V., Schiphol Boulevard 195, 1118 BG Schiphol, Niederlande, mit der Discord Inc., 444 De Haro Street #200, San Francisco, CA 94107, USA; auch Discord gibt an, nach dem Data Privacy Framework zertifiziert zu sein. Daten können in beiden Fällen in die USA gelangen. Mehr in der [Datenschutzerklärung von Discord](https://discord.com/privacy).
+- **Anbieter:** Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA, als Auftragsverarbeiter (Art. 28 DSGVO) für das Programm und dessen Protokolle; für den Betrieb und den Schutz seines Netzes ist Cloudflare selbst verantwortlich
 
-Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: mein Interesse, zeitnah zu erfahren, woher Besuche kommen und womit die Seite genutzt wird. Schaltest du oben die Zählung aus oder blockierst du Skripte von cloud.umami.is, wird auch nichts gemeldet.
+  Discord Netherlands B.V., Schiphol Boulevard 195, 1118 BG Schiphol, Niederlande, mit der Discord Inc., 444 De Haro Street #200, San Francisco, CA 94107, USA
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse, zeitnah zu erfahren, woher Besuche kommen und mit welchen Geräten und welcher Software die Website genutzt wird)
+- **Speicherdauer:** Protokolle dieser Übermittlungen werden von Cloudflare im Auftrag des Verantwortlichen drei Tage lang aufbewahrt. Die Nachrichten werden gelöscht, sobald sie nicht mehr benötigt werden.
+- **Drittlandübermittlung:** Eine Übermittlung in die USA ist in beiden Fällen möglich. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO); entfällt die Zertifizierung, gelten die EU-Standardvertragsklauseln im [Auftragsverarbeitungsvertrag von Cloudflare](https://www.cloudflare.com/cloudflare-customer-dpa/). Discord gibt an, ebenfalls nach dem Data Privacy Framework zertifiziert zu sein.
+- **Weitere Informationen:** [Datenschutzerklärung von Discord](https://discord.com/privacy)
 
-## Keine Cookies
+Wenn Sie die Erfassung im Abschnitt [Webanalyse](#webanalyse) deaktivieren oder Skripte von cloud.umami.is blockieren, erfolgt auch keine Benachrichtigung.
 
-Diese Seite setzt keine Cookies. Schaltest du zwischen hell und dunkel um, wird deine Wahl im lokalen Speicher deines Browsers abgelegt, damit sie beim nächsten Besuch gilt (§ 25 Abs. 2 Nr. 2 TDDDG). Schriften und Bilder kommen von dieser Seite selbst. Links zu GitHub, X und LinkedIn sind einfache Links: Diese Anbieter erhalten erst Daten, wenn du darauf klickst.
+## Cookies und lokaler Speicher
 
-## E-Mail
+Diese Website setzt keine Cookies. Wenn Sie zwischen heller und dunkler Darstellung umschalten, wird Ihre Auswahl im lokalen Speicher Ihres Browsers gespeichert, damit sie bei Ihrem nächsten Besuch weiterhin gilt (§ 25 Abs. 2 Nr. 2 TDDDG).
 
-Wenn du mir schreibst, verarbeite ich deine Adresse und deine Nachricht, um dir zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: mein Interesse, Anfragen zu beantworten. Nachrichten an contact@emilg.cc leitet Namecheap, Inc. (4600 East Washington Street, Suite 300, Phoenix, AZ 85034, USA) an mein Outlook-Postfach weiter, das Microsoft Ireland Operations Limited (One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Irland) betreibt. Daten können dabei in die USA gelangen: Namecheap nutzt dafür die EU-Standardvertragsklauseln, Microsoft ist nach dem EU-US Data Privacy Framework zertifiziert. Ich lösche deine Nachricht, sobald ich sie nicht mehr brauche und keine gesetzliche Pflicht entgegensteht.
+## Eingebundene Inhalte und externe Links
 
-## Deine Rechte
+Schriften und Bilder werden von dieser Website selbst bereitgestellt. Die Verweise auf GitHub, X und LinkedIn sind einfache Links. Diese Anbieter erhalten erst dann Daten, wenn Sie einen solchen Link anklicken.
 
-Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Eine E-Mail genügt. Auf Wunsch schicke ich dir auch eine Kopie der genannten Garantien für Übermittlungen in die USA.
+## Kontaktaufnahme per E-Mail
+
+Wenn Sie per E-Mail Kontakt aufnehmen, werden Ihre E-Mail-Adresse und Ihre Nachricht verarbeitet, um Ihnen zu antworten. Nachrichten an [contact@emilg.cc](mailto:contact@emilg.cc) werden von Namecheap an ein Outlook-Postfach weitergeleitet, das von Microsoft betrieben wird.
+
+- **Anbieter:** Namecheap, Inc., 4600 East Washington Street, Suite 300, Phoenix, AZ 85034, USA
+
+  Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Irland
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung von Anfragen)
+- **Speicherdauer:** Ihre Nachricht wird gelöscht, sobald sie nicht mehr benötigt wird und keine gesetzlichen Pflichten entgegenstehen.
+- **Drittlandübermittlung:** Eine Übermittlung in die USA ist möglich. Namecheap verwendet hierfür die EU-Standardvertragsklauseln, Microsoft ist nach dem EU-US Data Privacy Framework zertifiziert.
+
+## Ergänzende Hinweise
+
+Sie sind nicht verpflichtet, personenbezogene Daten bereitzustellen. Ohne Ihre IP-Adresse kann diese Website jedoch nicht ausgeliefert werden, und ohne Ihre E-Mail-Adresse ist eine Antwort auf Ihre Nachricht nicht möglich.
+
+Eine automatisierte Entscheidungsfindung nach Art. 22 DSGVO findet nicht statt.
+
+## Ihre Rechte
+
+Hinsichtlich Ihrer personenbezogenen Daten stehen Ihnen folgende Rechte zu:
+
+- Auskunft (Art. 15 DSGVO)
+- Berichtigung (Art. 16 DSGVO)
+- Löschung (Art. 17 DSGVO)
+- Einschränkung der Verarbeitung (Art. 18 DSGVO)
+- Datenübertragbarkeit (Art. 20 DSGVO)
+
+Zur Ausübung dieser Rechte genügt eine E-Mail an [contact@emilg.cc](mailto:contact@emilg.cc). Auf Anfrage erhalten Sie zudem eine Kopie der genannten Garantien für Übermittlungen in die USA.
 
 ## Widerspruchsrecht
 
-**Du kannst der Verarbeitung deiner Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO jederzeit widersprechen, wenn sich aus deiner besonderen Situation Gründe dafür ergeben (Art. 21 DSGVO). Eine E-Mail an contact@emilg.cc genügt.**
+> **Sie haben das Recht, aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit gegen die Verarbeitung Ihrer personenbezogenen Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO Widerspruch einzulegen (Art. 21 DSGVO). Hierfür genügt eine E-Mail an [contact@emilg.cc](mailto:contact@emilg.cc).**
 
-## Beschwerde
+## Beschwerderecht
 
-Du kannst dich bei einer Datenschutzbehörde beschweren. Für mich zuständig: Bayerisches Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach, [lda.bayern.de](https://www.lda.bayern.de/de/beschwerde.html).
-
-## Außerdem
-
-Du musst mir keine Daten geben. Ohne deine IP-Adresse kann die Seite aber nicht ausgeliefert werden, und ohne deine E-Mail-Adresse kann ich dir nicht antworten. Automatisierte Entscheidungen nach Art. 22 DSGVO gibt es nicht.
+Sie haben das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für den Verantwortlichen zuständig ist das Bayerische Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach, [lda.bayern.de](https://www.lda.bayern.de/de/beschwerde.html).
