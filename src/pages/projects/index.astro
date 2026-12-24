@@ -29,7 +29,7 @@ const articles = count('article');
       <h1>Projects</h1>
       <p class="intro">Things I've built, how they work and what I learned. Now and then an article.</p>
       <p class="count">
-        {projects} projects{articles > 0 && ` · ${articles} ${articles === 1 ? 'article' : 'articles'}`}
+        {projects} {projects === 1 ? 'project' : 'projects'}{articles > 0 && ` · ${articles} ${articles === 1 ? 'article' : 'articles'}`}
       </p>
 
       <div class="filters" role="group" aria-label="Filter by tag">

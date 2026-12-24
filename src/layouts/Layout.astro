@@ -9,16 +9,13 @@ const { title, description, lang = 'en' } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
 
-    {/* icons */}
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png" />
-    <link rel="manifest" href="/favicons/site.webmanifest" />
-    <link rel="mask-icon" href="/favicons/safari-pinned-tab.svg" color="#5bbad5" />
-    <link rel="shortcut icon" href="/favicons/favicon.ico" />
-    <meta name="msapplication-TileColor" content="#2b5797" />
-    <meta name="msapplication-config" content="/favicons/browserconfig.xml" />
-    <meta name="theme-color" content="#ffffff" />
+    {/* icons: tabs take the .ico (16, 32 and 48 px; Safari's pinned tabs too), home screens the
+        180, installed apps the manifest's */}
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="emilg.cc" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#1d1e25" />
 
     {/* open graph ... */}
 
@@ -35,26 +32,44 @@ const { title, description, lang = 'en' } = Astro.props;
       } catch {}
     </script>
 
+    {/* the colour some browsers give their bar above the page (theme-color: Chrome on Android,
+        installed apps; Safari takes the page's own): the page colour (--secondary-bg-color) of
+        the theme shown, also after the switch */}
+    <script is:inline>
+      {
+        const root = document.documentElement;
+        const bar = document.querySelector('meta[name="theme-color"]');
+        const paint = () => bar.setAttribute('content', root.dataset.theme === 'light' ? '#f2eded' : '#1d1e25');
+        paint();
+        new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      }
+    </script>
+
     {/* visitor stats: Umami (cookieless, no banner), built site on emilg.cc only. Before it
         counts a page it calls announce, which tells a small worker about a visit from
-        outside; the worker posts it to Discord */}
+        outside; the worker posts it to Discord. Once per page load, as Umami counts the
+        filters on /projects as further pages */}
     {import.meta.env.PROD && (
       <Fragment>
         <script is:inline>
-          window.announce = (type, payload) => {
-            try {
-              const inside = document.referrer.startsWith(`${location.origin}/`);
-              if (type === 'event' && !payload.name && !inside) {
-                const visit = new URLSearchParams({ path: location.pathname });
-                if (document.referrer) visit.set('from', new URL(document.referrer).hostname);
-                new URLSearchParams(location.search).forEach((value, key) => {
-                  if (/^utm_(source|medium|campaign)$/.test(key)) visit.set(key, value.slice(0, 40));
-                });
-                navigator.sendBeacon('https://hello.emil-goldbach.workers.dev/', visit);
-              }
-            } catch {}
-            return payload;
-          };
+          {
+            let told = false;
+            window.announce = (type, payload) => {
+              try {
+                const inside = document.referrer.startsWith(`${location.origin}/`);
+                if (!told && type === 'event' && !payload.name && !inside) {
+                  told = true;
+                  const visit = new URLSearchParams({ path: location.pathname });
+                  if (document.referrer) visit.set('from', new URL(document.referrer).hostname);
+                  new URLSearchParams(location.search).forEach((value, key) => {
+                    if (/^utm_(source|medium|campaign)$/.test(key)) visit.set(key, value.slice(0, 40));
+                  });
+                  navigator.sendBeacon('https://hello.emil-goldbach.workers.dev/', visit);
+                }
+              } catch {}
+              return payload;
+            };
+          }
         </script>
         <script
           is:inline

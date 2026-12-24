@@ -1,11 +1,14 @@
 ---
 /**
- * About: a short statement and four highlight tiles, in a band with wave
- * edges.
+ * About me: a statement with three numbers and the link to the CV below them, and four
+ * highlight cards, in a band with wave edges. In English and German (see Words.astro);
+ * both take the same room, so nothing moves when the language switches.
  */
 import Wave from './Wave.astro';
 import Icon from './Icon.astro';
-import { about, highlights } from '../content.js';
+import Words from './Words.astro';
+import { about, highlights, stats } from '../content.js';
+import { cv } from '../lib/cv.js';
 ---
 
 <section id="about" class="section band">
@@ -13,16 +16,38 @@ import { about, highlights } from '../content.js';
   <Wave pos="bottom" />
   <div class="wrap about">
     <div data-reveal>
-      <p class="eyebrow">01 · about</p>
-      <h2>Small tools,<br /><span class="gradient">real-world software.</span></h2>
-      <p class="text">{about}</p>
+      <p class="eyebrow">01 · <Words en="about me" de="über mich" /></p>
+      <h2>
+        <Words>
+          <Fragment slot="en">Enthusiastic about<br /><span class="gradient">aerospace innovation</span></Fragment>
+          <Fragment slot="de">Begeistert von Innovation<br /><span class="gradient">in Luft- und Raumfahrt</span></Fragment>
+        </Words>
+      </h2>
+      <p class="text"><Words {...about} /></p>
+      <ul class="stats">
+        {stats.map(({ value, label }) => (
+          <li>
+            <strong>{value}</strong>
+            <span class="note"><Words {...label} /></span>
+          </li>
+        ))}
+      </ul>
+      {
+        cv.ready && (
+          <p class="cv">
+            <a class="tab" href={cv.href} target="_blank" rel="noopener" data-umami-event="cv-click">
+              <Icon name="file" size={13} /> {cv.label} <Icon name="arrow-up-right" size={13} />
+            </a>
+          </p>
+        )
+      }
     </div>
     <ul class="highlights">
-      {highlights.map((item, i) => (
+      {highlights.map(({ icon, title, text }, i) => (
         <li class="card" data-reveal style={`--d: ${i * 0.06}s`}>
-          <span class="tile"><Icon name={item.icon} /></span>
-          <strong>{item.title}</strong>
-          <span>{item.text}</span>
+          <span class="tile"><Icon name={icon} size={20} /></span>
+          <strong><Words {...title} /></strong>
+          <span class="note"><Words {...text} /></span>
         </li>
       ))}
     </ul>
@@ -37,8 +62,16 @@ import { about, highlights } from '../content.js';
     gap: 64px;
   }
 
+  /* as the other sections' titles; on phones the second line still fits */
   h2 {
-    font-size: clamp(34px, 4vw, 50px);
+    --size: clamp(min(34px, 8.2vw), 4vw, 50px);
+    font-size: var(--size);
+  }
+
+  /* the German one is longer: smaller, so it is as wide and as high as the English one */
+  :global(:root[data-lang='de']) h2 {
+    font-size: calc(var(--size) * 0.83);
+    line-height: calc(var(--size) * 1.08);
   }
 
   .text {
@@ -47,6 +80,81 @@ import { about, highlights } from '../content.js';
     font-size: 18px;
     line-height: 1.65;
     color: var(--muted);
+    text-wrap: balance;
+  }
+
+  .stats {
+    display: flex;
+    gap: clamp(16px, 6vw, 32px);
+    margin-top: 34px;
+    list-style: none;
+  }
+
+  .stats strong {
+    display: block;
+    font: 700 clamp(26px, 7.7vw, 30px)/1.2 var(--font-display);
+    letter-spacing: -0.025em;
+    color: var(--blend-3-theme-color);
+  }
+
+  /* the link to the CV: a file tab that hangs from a line below the numbers, as the
+     photo's hangs from the photo. Its last 14px down are not counted, so the cards next
+     to it stay where they were */
+  .cv {
+    margin: 48px 0 -14px;
+    padding-left: 18px;
+    border-top: 1px solid var(--line);
+    line-height: 0;
+  }
+
+  .tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px 9px;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 11px 11px;
+    font: 12.5px var(--font-mono);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .tab:hover {
+    border-color: color-mix(in srgb, var(--primary-text-color) 40%, transparent);
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--hover-2);
+    outline-offset: 4px;
+  }
+
+  /* an unseen margin around it, so it is easy to reach */
+  .tab::before {
+    content: '';
+    position: absolute;
+    inset: -8px -14px -12px;
+  }
+
+  /* its arrow grows as the others do (see Layout.astro), up and to the right: the tail
+     stays, the line draws out and the tip moves on */
+  .tab :global(.icon:last-child :is(line, polyline)) {
+    transform-origin: 7px 17px;
+    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .tab :global(.icon:last-child line) {
+    transform: rotate(-45deg) scaleX(1) rotate(45deg);
+  }
+
+  .tab:is(:hover, :focus-visible) :global(.icon:last-child line) {
+    transform: rotate(-45deg) scaleX(1.2) rotate(45deg);
+  }
+
+  .tab:is(:hover, :focus-visible) :global(.icon:last-child polyline) {
+    transform: translate(2px, -2px);
   }
 
   .highlights {
@@ -56,10 +164,11 @@ import { about, highlights } from '../content.js';
     list-style: none;
   }
 
-  .highlights li {
+  .highlights .card {
     display: grid;
+    align-content: start;
     gap: 4px;
-    padding: 22px;
+    padding: 20px;
   }
 
   .tile {
@@ -73,12 +182,12 @@ import { about, highlights } from '../content.js';
     background: rgb(65 160 174 / 0.12);
   }
 
-  strong {
+  .highlights strong {
     font: 600 17px var(--font-display);
   }
 
-  li span:last-child {
-    font-size: 14.5px;
+  .note {
+    font-size: 14px;
     color: var(--muted);
   }
 
@@ -87,9 +196,18 @@ import { about, highlights } from '../content.js';
       grid-template-columns: 1fr;
       gap: 40px;
     }
+
+    /* one column: the cards come below it, so all of it counts */
+    .cv {
+      margin-bottom: 0;
+    }
   }
 
   @media (max-width: 520px) {
+    .text {
+      text-wrap: pretty;
+    }
+
     .highlights {
       grid-template-columns: 1fr;
     }

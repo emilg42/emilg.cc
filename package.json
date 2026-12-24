@@ -7,9 +7,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "demo": "astro dev --root demo --open"
+    "new": "node scripts/new.js",
+    "photos": "node scripts/photos.js",
+    "demo": "astro dev --root demo"
   },
   "dependencies": {
-    "astro": "^7.4.2"
+    "astro": "^7.4.2",
+    "katex": "^0.19.1"
   }
 }

@@ -2,7 +2,9 @@
 /**
  * One project or article: path, tags, title, author with date and reading
  * time, then the text with "On this page" beside it. Projects get a clone
- * command; at the end come sharing and more projects.
+ * command; at the end come sharing and more projects. With a German text
+ * (index.de.md) the language key switches the description, the date and
+ * reading time, the text and "On this page".
  */
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -18,7 +20,9 @@ import Card from '../../components/Card.astro';
 import Brand from '../../components/Brand.astro';
 import Wave from '../../components/Wave.astro';
 import Icon from '../../components/Icon.astro';
-import { getEntries, formatDate, isoDate, readingTime } from '../../lib/projects.js';
+import Prose from '../../components/Prose.astro';
+import Words from '../../components/Words.astro';
+import { byDate, getEntries, getGerman, formatDate, readingTime } from '../../lib/projects.js';
 
 export async function getStaticPaths() {
   const entries = await getEntries();
@@ -27,14 +31,19 @@ export async function getStaticPaths() {
 
 const { entry, entries } = Astro.props;
 const { title, description, date, tags, kind, repo, draft } = entry.data;
-const { Content, headings } = await render(entry);
+const { Content, headings: all } = await render(entry);
+const headings = all.filter(({ slug }) => slug !== 'footnote-label');
 const hasToc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3).length >= 3;
+
+const german = await getGerman(entry.id);
+const { Content: German, headings: allGerman = [] } = german ? await render(german) : {};
+const germanHeadings = allGerman.filter(({ slug }) => slug !== 'footnote-label');
 
 // more to read: the most shared tags first, then the newest
 const shared = (other) => other.data.tags.filter((tag) => tags.includes(tag)).length;
 const more = entries
   .filter((other) => other.id !== entry.id)
-  .sort((a, b) => shared(b) - shared(a) || b.data.date - a.data.date)
+  .sort((a, b) => shared(b) - shared(a) || byDate(a, b))
   .slice(0, 3);
 
 const url = new URL(`/projects/${entry.id}`, 'https://emilg.cc').href;
@@ -47,7 +56,14 @@ const clone = repo && `git clone ${repo}`;
     <div class:list={['wrap', 'layout', { 'has-toc': hasToc }]}>
       {hasToc && (
         <aside class="side">
-          <Toc headings={headings} />
+          {german ? (
+            <Words block>
+              <Toc slot="en" headings={headings} />
+              <Toc slot="de" headings={germanHeadings} title="Auf dieser Seite" />
+            </Words>
+          ) : (
+            <Toc headings={headings} />
+          )}
         </aside>
       )}
 
@@ -64,8 +80,8 @@ const clone = repo && `git clone ${repo}`;
           {draft && <li class="kind draft">draft</li>}
         </ul>
 
-        <h1>{title}</h1>
-        <p class="description">{description}</p>
+        <h1>{german?.data.title ? <Words en={title} de={german.data.title} /> : title}</h1>
+        <p class="description">{german ? <Words en={description} de={german.data.description} /> : description}</p>
 
         <p class="byline">
           <span class="avatar">
@@ -73,9 +89,13 @@ const clone = repo && `git clone ${repo}`;
           </span>
           <span class="name">Emil</span>
           <span class="sep" aria-hidden="true">·</span>
-          <time datetime={isoDate(date)}>{formatDate(date)}</time>
+          <time datetime={date}>{german ? <Words en={formatDate(date)} de={formatDate(date, 'de')} /> : formatDate(date)}</time>
           <span class="sep" aria-hidden="true">·</span>
-          <span>{readingTime(entry.body)} min read</span>
+          {german ? (
+            <span><Words en={`${readingTime(entry.body)} min read`} de={`${readingTime(german.body)} Min. Lesezeit`} /></span>
+          ) : (
+            <span>{readingTime(entry.body)} min read</span>
+          )}
         </p>
 
         {clone && (
@@ -92,9 +112,16 @@ const clone = repo && `git clone ${repo}`;
           </div>
         )}
 
-        <div class="prose">
-          <Content />
-        </div>
+        {german ? (
+          <Words block>
+            <Prose slot="en"><Content /></Prose>
+            <Prose slot="de"><German /></Prose>
+          </Words>
+        ) : (
+          <Prose>
+            <Content />
+          </Prose>
+        )}
 
         <footer class="end">
           <a class="back arrow-link left" href="/projects">
@@ -154,22 +181,6 @@ const clone = repo && `git clone ${repo}`;
       } catch {}
     }),
   );
-
-  // code blocks get a copy button too
-  document.querySelectorAll('.prose pre').forEach((pre) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'code-copy';
-    button.textContent = 'copy';
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(pre.querySelector('code').innerText);
-        button.textContent = 'copied';
-        setTimeout(() => (button.textContent = 'copy'), 1200);
-      } catch {}
-    });
-    pre.append(button);
-  });
 </script>
 
 <style>
@@ -192,6 +203,13 @@ const clone = repo && `git clone ${repo}`;
 
   article {
     min-width: 0;
+  }
+
+  /* "On this page" in both languages: the list that shows stays in view (its own
+     sticky would only move within the box of its language) */
+  .side > :global(.words) {
+    position: sticky;
+    top: calc(var(--header-h) + 40px);
   }
 
   /* tags, linking to the filtered list */
@@ -348,143 +366,6 @@ const clone = repo && `git clone ${repo}`;
     color: var(--blend-4-theme-color);
   }
 
-  /* the text */
-  .prose {
-    margin-top: 44px;
-    font-size: 18px;
-    line-height: 1.75;
-    color: color-mix(in srgb, var(--primary-text-color) 86%, var(--secondary-bg-color));
-  }
-
-  .prose > :global(* + *) {
-    margin-top: 1.1em;
-  }
-
-  .prose :global(h2),
-  .prose :global(h3) {
-    color: var(--primary-text-color);
-  }
-
-  .prose :global(h2) {
-    margin-top: 2.4em;
-    font-size: 28px;
-  }
-
-  .prose :global(h3) {
-    margin-top: 1.9em;
-    font-size: 21px;
-  }
-
-  .prose :global(h2 + *),
-  .prose :global(h3 + *) {
-    margin-top: 0.7em;
-  }
-
-  .prose :global(a) {
-    color: var(--blend-3-theme-color);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--blend-3-theme-color) 55%, transparent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    background: var(--gradient-hover);
-    -webkit-background-clip: text;
-    background-clip: text;
-    transition: color 0.2s ease-out;
-  }
-
-  .prose :global(a:hover) {
-    color: transparent;
-  }
-
-  .prose :global(strong) {
-    font-weight: 600;
-    color: var(--primary-text-color);
-  }
-
-  .prose :global(ul),
-  .prose :global(ol) {
-    padding-left: 1.3em;
-  }
-
-  .prose :global(li + li) {
-    margin-top: 0.45em;
-  }
-
-  .prose :global(li::marker) {
-    color: var(--blend-3-theme-color);
-  }
-
-  .prose :global(:not(pre) > code),
-  .prose :global(kbd) {
-    padding: 2px 6px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    font: 0.84em var(--font-mono);
-    color: var(--primary-text-color);
-    background: var(--card);
-  }
-
-  .prose :global(kbd) {
-    border-bottom-width: 2px;
-  }
-
-  .prose :global(blockquote) {
-    padding-left: 18px;
-    border-left: 2px solid var(--blend-3-theme-color);
-    color: var(--muted);
-  }
-
-  .prose :global(img) {
-    max-width: 100%;
-    height: auto;
-    border-radius: 12px;
-  }
-
-  .prose :global(hr) {
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  /* code blocks: dark in both themes, like a terminal */
-  .prose :global(pre) {
-    position: relative;
-    padding: 20px 22px;
-    overflow-x: auto;
-    border: 1px solid rgb(136 146 176 / 0.18);
-    border-radius: 14px;
-    font: 14px/1.7 var(--font-mono);
-    scrollbar-width: thin;
-  }
-
-  .prose :global(pre)::before {
-    content: attr(data-language);
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    font: 11px var(--font-mono);
-    color: #636b82;
-  }
-
-  .prose :global(.code-copy) {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    padding: 3px 8px;
-    border: 1px solid rgb(136 146 176 / 0.25);
-    border-radius: 7px;
-    font: 11.5px var(--font-mono);
-    color: #c8ccd8;
-    background: #16171c;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-
-  .prose :global(pre:hover .code-copy),
-  .prose :global(.code-copy:focus-visible) {
-    opacity: 1;
-  }
-
   /* the end: back, and sharing */
   .end {
     display: flex;
@@ -567,10 +448,6 @@ const clone = repo && `git clone ${repo}`;
   }
 
   @media (max-width: 560px) {
-    .prose {
-      font-size: 17px;
-    }
-
     .clone .repo {
       padding: 0;
     }

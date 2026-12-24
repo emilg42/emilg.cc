@@ -1,0 +1,249 @@
+---
+/**
+ * The 404 page's background: a field of small characters with a slow wind passing through
+ * it, as behind the "New session" screen of Claude Code (see lib/glyph-wind.js). The pointer
+ * leaves a wake, a click sends out a ripple with some of the site's gradient in it. Put it
+ * first inside the element it fills (position: relative); that element is also where it
+ * listens to the pointer.
+ *   [data-quiet]:     the field keeps calm behind this element (the page's text)
+ *   [data-glyph-art]: a box with the eg's picture in it; the field draws the eg there in its
+ *                     own characters, faint until a gust or the pointer crosses it. The box's
+ *                     --left (CSS, a number) moves the eg that many characters to the left of
+ *                     the box's middle (of an eg 312px high, whose bands are six characters
+ *                     wide; a smaller or larger eg in proportion)
+ * Without WebGL 2 there is no field, only the page's background, and <html> gets "no-field"
+ * (the picture in the box shows then). With reduced motion the field stands still and the eg
+ * is lit steadily, and off screen it rests.
+ */
+---
+
+<div class="glyph-field" aria-hidden="true">
+  <i class="glow-1"></i><i class="glow-2"></i><i class="glow-3"></i><i class="glow-4"></i>
+</div>
+
+<script>
+  import GlyphWind from '../lib/glyph-wind.js';
+  import { drawMark } from '../lib/glyph-mark.js';
+
+  // how the eg is lit, by theme (see glyph-mark.js): in the wind it is faint until a gust or
+  // the pointer crosses it; where nothing moves (reduced motion) it is lit steadily, and the
+  // field keeps away from it
+  const looks = {
+    wind: {
+      dark: { steady: 0.4, wind: 0.6, lift: 205, pace: 1 },
+      light: { steady: 0.4, wind: 0.6, deepen: 0.8, pace: 1 },
+    },
+    still: {
+      dark: { steady: 0.8, wind: 0.2, lift: 205, pace: 0.3, near: 0.55, far: 1.3 },
+      light: { steady: 0.8, wind: 0.2, deepen: 0.8, pace: 0.3, near: 0.55, far: 1.3 },
+    },
+  };
+
+  const layer = document.querySelector('.glyph-field');
+  if (layer) field(layer);
+
+  async function field(layer) {
+    const stage = layer.parentElement;
+    const root = document.documentElement;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const box = stage.querySelector('[data-glyph-art]');
+    const quiet = stage.querySelector('[data-quiet]');
+
+    // a colour of the page as numbers (the browser may give it in any notation)
+    const probe = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const colour = (name) => {
+      probe.clearRect(0, 0, 1, 1);
+      probe.fillStyle = getComputedStyle(layer.querySelector(`.${name}`)).color;
+      probe.fillRect(0, 0, 1, 1);
+      return [...probe.getImageData(0, 0, 1, 1).data.subarray(0, 3)];
+    };
+
+    const config = GlyphWind.defaults();
+    config.seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    config.look = 'figured';
+    config.field = GlyphWind.pattern(config.seed, config.look);
+    // the wind comes in big round waves, like water: their fronts are arcs around a point
+    // beyond the bottom right corner, and they travel to the top left, one wave 0.8 times as
+    // long as the page is across that way. When the page starts, one wave is in the bottom right
+    // corner and one in the top left (start: half a wave either side of the middle); how
+    // round the waves are, how steeply and how fast they travel differs a little from visit
+    // to visit. Little is left of the original's clouds (its gusts are long, thin and frayed,
+    // with threads in them, which reads as smoke). The waves move at 0.85 times the original's
+    // pace and change shape at half of it. All by the page's size when it loads
+    const page = layer.getBoundingClientRect();
+    const small = Math.min(1, Math.max(0.55, page.width / 1000));
+    // two numbers between 0 and 1 that the pattern drew from the seed
+    const drawn = { ...config.field };
+    const chance = [(drawn.gustLength - 380) / 180, (drawn.gustWidth - 120) / 70];
+    const corner = Math.min(50, Math.max(28, (Math.atan2(page.height, page.width) * 180) / Math.PI));
+    const rise = ((corner + (chance[1] - 0.5) * 6) * Math.PI) / 180;
+    Object.assign(config.wind, {
+      wisp: 0, streak: 0, detail: 0.1, curl: 0.1, edge: 0, lull: 0.72, morph: 1.5, light: 0.9,
+      swell: {
+        amount: 0.3,
+        length: (page.width * Math.cos(rise) + page.height * Math.sin(rise)) * 0.8,
+        radius: Math.hypot(page.width, page.height) * (0.8 + 0.25 * chance[0]),
+        cloud: 0.25,
+        start: 0.5,
+      },
+    });
+    Object.assign(config.field, {
+      heading: Math.PI + rise,
+      gustWidth: drawn.gustWidth * 3.2 * small,
+      gustLength: drawn.gustWidth * 2 * small,
+      bend: drawn.bend * 0.3 * small,
+      bendScale: drawn.bendScale * 2 * small,
+      speed: drawn.speed * 0.85 * small,
+    });
+    // the canvas at full strength, so the eg can be bright; how faint the field's own
+    // characters are is the alpha of the layer's colour
+    config.strength.base.light = 0.34;
+    config.power.needsFocus = false;
+    // the field is there a second after the page (the original takes four)
+    config.wind.revealS = 1;
+    config.composition.card.left = 0.16;
+    config.glow.color.at = [0, 0.35, 0.65, 1];
+    // a ripple fades where it crosses the text, and every click gives a ring (the original
+    // makes every third one a heart, which is hard to make out in these colours)
+    config.glow.calm = 1;
+    config.touch.third = 'ring';
+    // and a quieter one than the original's: a good half of its light, 40 % of the gradient
+    // in its colour, and smaller on a narrow page
+    config.touch.wave = { light: 0.55, colour: 0.4, width: 1 };
+
+    // the ripples' gradient, in the theme's colours
+    const tint = () => {
+      config.glow.color.stops = [1, 2, 3, 4].map((n) => colour(`glow-${n}`).map((value) => value / 255));
+    };
+
+    // the field is calm behind the page's text
+    const fit = () => {
+      const frame = layer.getBoundingClientRect();
+      if (!quiet || !frame.width) return;
+      const text = quiet.getBoundingClientRect();
+      Object.assign(config.composition.card, {
+        centerX: (text.left + text.width / 2 - frame.left) / frame.width,
+        centerY: (text.top + text.height / 2 - frame.top) / frame.height,
+        calmX: Math.max(160, text.width * 0.62),
+        calmY: Math.max(70, text.height * 0.62),
+      });
+    };
+
+    // the eg, drawn by the field: on whole cells around the middle of its box
+    const art = (view) => {
+      const frame = layer.getBoundingClientRect();
+      const place = box?.getBoundingClientRect();
+      if (!place?.width) return null;
+      const theme = root.dataset.theme === 'light' ? 'light' : 'dark';
+      // the middle of the box, in cells
+      const column = ((place.left + place.width / 2 - frame.left) * view.scale - view.left) / view.cellWidth;
+      const row = ((place.top + place.height / 2 - frame.top) * view.scale - view.top) / view.cellHeight;
+      // the eg is eight bands high, and a band an even number of cells wide. The middle of
+      // the g's ring is a band right of the box's: on a corner between cells, or half a
+      // row off it, so that the bar of the e lies on whole rows
+      const band = Math.max(4, 2 * Math.round((place.height * view.scale) / view.cellWidth / 16));
+      const half = (band % 4) / 4;
+      const left = Math.round(((Number(getComputedStyle(box).getPropertyValue('--left')) || 0) * band) / 6);
+      return drawMark({
+        view,
+        at: { column: Math.round(column) + band - left, row: Math.round(row - half) + half, band },
+        look: looks[still.matches ? 'still' : 'wind'][theme],
+      });
+    };
+
+    // the characters are drawn once, in the site's own font: wait for it, but not for long
+    const font = document.fonts.load('400 12px SFMono').catch(() => []);
+    await Promise.race([font, new Promise((done) => setTimeout(done, 1200))]);
+
+    tint();
+    fit();
+    let ready = false;
+    const renderer = GlyphWind.create({
+      element: layer,
+      settings: () => config,
+      timing: () => ({ fadeIn: 500, fadeOut: 400 }),
+      art,
+      onReady: () => {
+        ready = true;
+      },
+      onError: (error) => {
+        root.classList.add('no-field');
+        console.warn('No glyph field:', error.message);
+      },
+    });
+
+    // it moves while it is in view (and motion is welcome)
+    let seen = true;
+    const run = () => renderer.setRunning(seen && !still.matches);
+    run();
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      run();
+    }).observe(stage);
+
+    // a font that came late, a text that moved, a new theme: draw again
+    font.then(() => ready && renderer.relayout());
+    const again = () => {
+      fit();
+      renderer.repaint();
+    };
+    still.addEventListener('change', () => {
+      run();
+      again();
+    });
+    const sizes = new ResizeObserver(again);
+    if (quiet) sizes.observe(quiet);
+    if (box) sizes.observe(box);
+    new MutationObserver(() => {
+      tint();
+      again();
+    }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+</script>
+
+<style>
+  /* the characters' colour; its alpha is how faint they are. It fades out toward the
+     footer, so the field has no edge there */
+  .glyph-field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    contain: strict;
+    font-family: var(--font-mono);
+    color: rgb(136 146 176 / 0.78);
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 180px), transparent);
+  }
+
+  :global([data-theme='light']) .glyph-field {
+    color: rgb(54 53 55 / 0.52);
+  }
+
+  .glyph-field :global(canvas) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+  }
+
+  /* colours for the script to read: the ripples' gradient */
+  i {
+    display: none;
+  }
+
+  .glow-1 {
+    color: var(--gradient-1);
+  }
+
+  .glow-2 {
+    color: var(--gradient-2);
+  }
+
+  .glow-3 {
+    color: var(--gradient-3);
+  }
+
+  .glow-4 {
+    color: #8fcb76;
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+/**
+ * A project's picture (cover in its index.md), one for both themes or one for
+ * each, cut to the 16:10 of the drawings (Art.astro). A WebP goes out as it is:
+ * the pictures drawn for the site are lossless WebPs, which a second, lossy
+ * encoding would blur (and make larger). Photos are made smaller and lighter.
+ *   widths, sizes: the files to choose from, and how wide it is shown
+ */
+import { Image } from 'astro:assets';
+
+const { cover, widths, sizes } = Astro.props;
+const pictures = cover.dark ? Object.entries(cover) : [[undefined, cover]];
+const width = widths.at(-1);
+---
+
+{pictures.map(([theme, src]) =>
+  src.format === 'webp' ? (
+    <img class:list={['cover', theme]} src={src.src} alt="" width={src.width} height={src.height} loading="lazy" decoding="async" />
+  ) : (
+    <Image
+      class:list={['cover', theme]}
+      src={src}
+      alt=""
+      width={width}
+      height={width / 1.6}
+      fit="cover"
+      widths={widths}
+      sizes={sizes}
+      quality={85}
+    />
+  ),
+)}
+
+<style>
+  .cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.6;
+    object-fit: cover;
+    /* while it loads: the background the pictures are drawn on */
+    background: #1a1a20;
+  }
+
+  .cover.light {
+    background: var(--primary-bg-color);
+  }
+
+  /* the one for the theme */
+  .cover.light,
+  :global([data-theme='light']) .cover.dark {
+    display: none;
+  }
+
+  :global([data-theme='light']) .cover.light {
+    display: block;
+  }
+</style>

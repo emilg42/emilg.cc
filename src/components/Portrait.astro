@@ -14,21 +14,14 @@
  * canvas draws them, only while something moves. The photo is served sharper
  * than Astro's default (quality 90, up to 3×).
  */
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import photo from '../assets/photo.png';
-import { links } from '../content.js';
+import { cv } from '../lib/cv.js';
 
-// link to the CV only when there is one: a file in public/ has to exist before the built
-// site links to it (while developing the link always shows, so it can be seen)
-const { cv } = links;
-const local = cv?.startsWith('/');
-const ready = Boolean(cv) && (!local || import.meta.env.DEV || existsSync(join(process.cwd(), 'public', cv)));
-const Frame = ready ? 'a' : 'span';
-const link = ready ? { href: cv, target: '_blank', rel: 'noopener', 'aria-label': 'Open my CV', 'data-umami-event': 'cv-click' } : {};
-const label = local ? cv.split('/').pop() : 'cv';
+// link to the CV only when there is one (see cv.js)
+const Frame = cv.ready ? 'a' : 'span';
+const link = cv.ready ? { href: cv.href, target: '_blank', rel: 'noopener', 'aria-label': 'Open my CV', 'data-umami-event': 'cv-click' } : {};
 ---
 
 <figure class="portrait">
@@ -45,9 +38,9 @@ const label = local ? cv.split('/').pop() : 'cv';
       draggable="false"
     />
     {
-      ready && (
+      cv.ready && (
         <span class="tab" aria-hidden="true">
-          <Icon name="file" size={13} /> {label} <Icon name="arrow-up-right" size={13} />
+          <Icon name="file" size={13} /> {cv.label} <Icon name="arrow-up-right" size={13} />
         </span>
       )
     }

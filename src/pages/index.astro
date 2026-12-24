@@ -1,12 +1,14 @@
 ---
 /**
- * Start page: the hero with the photo on soft light, then about, three
+ * Start page: the hero with the photo on soft light, then about, the
  * featured projects (with a link to all of them), skills and contact. The
- * header links scroll to the sections.
+ * header links scroll to the sections. The hero and about come in English and
+ * German (see Words.astro).
  */
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Typed from '../components/Typed.astro';
+import Words from '../components/Words.astro';
 import Icon from '../components/Icon.astro';
 import Portrait from '../components/Portrait.astro';
 import Glow from '../components/Glow.astro';
@@ -17,7 +19,7 @@ import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import SocialMenu from '../components/SocialMenu.astro';
 import ScrollButton from '../components/ScrollButton.astro';
-import { tagline, lead } from '../content.js';
+import { tagline, hero, lead } from '../content.js';
 ---
 
 <Layout title="Home" description={lead}>
@@ -28,10 +30,23 @@ import { tagline, lead } from '../content.js';
       <div class="wrap grid">
         <div class="intro">
           <h1 data-reveal>Hi, I'm Emil.<Typed text={tagline} gradient class="line" /></h1>
-          <p class="lead" data-reveal style="--d: 0.08s">{lead}</p>
+          <p class="lead" data-reveal style="--d: 0.08s"><Words {...hero.lead} /></p>
+          <p class="where" data-reveal style="--d: 0.12s">
+            <Icon name="pin" size={16} />
+            <Words>
+              <Fragment slot="en">
+                <span>{hero.place.en}</span>
+                <span class="study"><Icon name="cap-line" />{hero.study.en} @&nbsp;<strong>{hero.school}</strong></span>
+              </Fragment>
+              <Fragment slot="de">
+                <span>{hero.place.de}</span>
+                <span class="study"><Icon name="cap-line" />{hero.study.de} @&nbsp;<strong>{hero.school}</strong></span>
+              </Fragment>
+            </Words>
+          </p>
           <div class="buttons" data-reveal style="--d: 0.16s">
-            <a class="btn solid arrow-link" href="#projects">View my work <Icon name="arrow-right" /></a>
-            <a class="btn ghost" href="#contact">Get in touch</a>
+            <a class="btn solid arrow-link" href="#projects"><Words {...hero.work} /> <Icon name="arrow-right" /></a>
+            <a class="btn ghost" href="#contact"><Words {...hero.contact} /></a>
           </div>
         </div>
         <div class="photo" data-reveal style="--d: 0.12s">
@@ -83,12 +98,22 @@ import { tagline, lead } from '../content.js';
     pointer-events: none;
   }
 
+  /* the text's column is as wide as the sentence in it may be (30em), not as it happens to
+     be, so nothing moves sideways when the language switches. The photo is 160px away where
+     the window has room for that next to the full column, down to 72px where it has not
+     (86vw - 910px: the window less the wrap's sides, the column, the photo and 20px for a
+     scrollbar) */
   .grid {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 570px) auto;
     align-items: center;
-    gap: 72px;
+    gap: clamp(72px, 86vw - 910px, 160px);
+  }
+
+  /* what is in it follows the column's width, not the window's */
+  .intro {
+    container-type: inline-size;
   }
 
   h1 {
@@ -112,6 +137,49 @@ import { tagline, lead } from '../content.js';
     text-wrap: balance;
   }
 
+  /* where I live and study, with a pin and a cap level with the capitals. The pin is not
+     part of the words, so it stays when they change */
+  .where {
+    position: relative;
+    margin-top: 18px;
+    font-size: clamp(12px, 3.95cqi, 15px);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .where :global(.words) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    padding-left: 26px;
+  }
+
+  .where :global(.icon) {
+    position: absolute;
+    color: var(--blend-3-theme-color);
+  }
+
+  .where > :global(.icon) {
+    top: calc(0.75em - 7.75px);
+    left: 1px;
+  }
+
+  .study {
+    position: relative;
+    padding-left: 26px;
+    text-wrap: balance;
+  }
+
+  .study :global(.icon) {
+    top: calc(0.75em - 9px);
+    left: 0;
+  }
+
+  .study strong {
+    font-weight: 400;
+    color: var(--primary-text-color);
+  }
+
   .buttons {
     display: flex;
     flex-wrap: wrap;
@@ -119,15 +187,39 @@ import { tagline, lead } from '../content.js';
     margin-top: 40px;
   }
 
+  /* where the column is too narrow for the sentence on one line in both languages, it goes
+     on two, and the place and the studies on two rows */
+  @container (max-width: 559px) {
+    .lead {
+      max-width: 26em;
+    }
+
+    .where :global(.words) {
+      flex-direction: column;
+    }
+
+    .study {
+      padding-left: 0;
+    }
+
+    .study :global(.icon) {
+      left: -26px;
+    }
+  }
+
   @media (max-width: 900px) {
     /* room for the dots below the photo */
     .grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 570px);
       gap: 64px;
     }
 
     .photo {
       order: -1;
+    }
+
+    .lead {
+      max-width: 26em;
     }
   }
 
@@ -135,6 +227,25 @@ import { tagline, lead } from '../content.js';
   @media (max-width: 760px) {
     .socials {
       display: none;
+    }
+  }
+
+  /* phones: a little narrower, so the English buttons fit side by side too. Where they no
+     longer do, the German ones stack as well */
+  @media (min-width: 389px) and (max-width: 420px) {
+    .buttons {
+      gap: 12px;
+    }
+
+    .btn {
+      padding-inline: 16px;
+    }
+  }
+
+  @media (max-width: 388px) {
+    .buttons {
+      flex-direction: column;
+      align-items: flex-start;
     }
   }
 </style>

@@ -6,8 +6,14 @@
 import { glob } from 'astro/loaders';
 import { collections as site } from '../src/content.config.js';
 
+// a folder per project, with the German text next to the English one
+const folders = {
+  projects: { pattern: '*/index.md', base: '../src/content/projects' },
+  german: { pattern: '*/index.de.md', base: '../src/content/projects', generateId: ({ entry }) => entry.split('/')[0] },
+};
+
 const read = (name) => {
-  const files = glob({ pattern: '*.md', base: `../src/content/${name}` });
+  const files = glob(folders[name] ?? { pattern: '*.md', base: `../src/content/${name}` });
   return {
     ...files,
     load: (context) => {

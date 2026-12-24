@@ -1,10 +1,12 @@
 ---
 /**
- * Projects on the start page: alternating rows of drawing and text, each with
- * a small 01 / 04 counter, linking to the project's page, and a link to all
- * projects.
+ * Projects on the start page (featured in their index.md): alternating rows of
+ * picture and text, each with a small 01 / 04 counter, linking to the project's
+ * page, and a link to all projects. The picture is the project's cover or one of
+ * the drawings; a project without a language or stars has no such line.
  */
 import Art from './Art.astro';
+import Cover from './Cover.astro';
 import Icon from './Icon.astro';
 import { getFeatured } from '../lib/projects.js';
 
@@ -21,7 +23,13 @@ const pad = (n) => String(n).padStart(2, '0');
     {projects.map(({ id, data }, i) => (
       <article class:list={['project', { flip: i % 2 }]} data-reveal>
         <a class="shot" href={`/projects/${id}`} aria-label={data.title} tabindex="-1">
-          <span class="pane card"><Art kind={data.art} /></span>
+          <span class="pane card">
+            {data.cover ? (
+              <Cover cover={data.cover} widths={[570, 855, 1140, 1710]} sizes="(max-width: 900px) 86vw, 570px" />
+            ) : (
+              <Art kind={data.art} />
+            )}
+          </span>
         </a>
         <div class="info">
           <p class="counter">
@@ -30,9 +38,12 @@ const pad = (n) => String(n).padStart(2, '0');
           <h3>
             <a href={`/projects/${id}`}>{data.title}</a>
           </h3>
-          <p class="meta">
-            {data.lang} · <Icon name="star" size={13} /> {data.stars}
-          </p>
+          {(data.lang || data.stars !== undefined) && (
+            <p class="meta">
+              {data.lang}{data.lang && data.stars !== undefined && ' · '}
+              {data.stars !== undefined && <><Icon name="star" size={13} /> {data.stars}</>}
+            </p>
+          )}
           <p class="text">{data.description}</p>
           <ul class="tags">{data.tags.map((tag) => <li>{tag}</li>)}</ul>
         </div>

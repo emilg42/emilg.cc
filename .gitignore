@@ -11,6 +11,7 @@ npm-debug.log*
 
 # local only
 /.claude
+/originals
 /inspiration.txt
 /mockup.*
 

@@ -1,0 +1,37 @@
+---
+/**
+ * A text in English and German, one of which shows: the German one while <html>
+ * has data-lang="de", which the language key in the header sets. After a switch
+ * the new words fade in.
+ *   en, de: the text (for more than plain text there is a slot for each)
+ *   block:  for whole paragraphs and more, which a span may not hold
+ */
+const { en, de, block = false } = Astro.props;
+const Tag = block ? 'div' : 'span';
+---
+
+<Tag class="words" lang="en"><slot name="en">{en}</slot></Tag><Tag class="words" lang="de"><slot name="de">{de}</slot></Tag>
+
+<style>
+  :global(:root[data-lang='de']) .words[lang='en'],
+  :global(:root:not([data-lang='de'])) .words[lang='de'] {
+    display: none;
+  }
+
+  /* data-lang is not there before the first switch, so nothing fades while the page loads */
+  :global(:root[data-lang]) .words {
+    animation: words 0.24s ease-out;
+  }
+
+  @keyframes words {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root[data-lang]) .words {
+      animation: none;
+    }
+  }
+</style>

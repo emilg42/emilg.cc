@@ -21,7 +21,13 @@ const keys = groups.map(({ key, names, first = 1 }) => [key, first, first + name
 <script is:inline define:vars={{ keys }}>
   const params = new URLSearchParams(location.search);
   const framed = window.top !== window.self;
-  if (framed) document.documentElement.classList.add('framed');
+  if (framed) {
+    document.documentElement.classList.add('framed');
+    // a preview takes on the theme of the page it is on
+    addEventListener('storage', ({ key, newValue }) => {
+      if (key === 'theme' && newValue) document.documentElement.dataset.theme = newValue;
+    });
+  }
   for (const [key, first, last] of keys) {
     let value = params.get(key);
     try {

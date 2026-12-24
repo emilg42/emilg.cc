@@ -1,0 +1,414 @@
+---
+/**
+ * The text of a project, with everything Markdown can make of it (lib/markdown.js).
+ */
+// formulas are drawn when the page is built; the fonts load only where one is
+import 'katex/dist/katex.min.css';
+---
+
+<div class="prose">
+  <slot />
+</div>
+
+<script>
+  import { watch } from '../lib/autoplay.js';
+
+  // code blocks get a copy button
+  document.querySelectorAll('.prose pre').forEach((pre) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy';
+    button.textContent = 'copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code').innerText);
+        button.textContent = 'copied';
+        setTimeout(() => (button.textContent = 'copy'), 1200);
+      } catch {}
+    });
+    pre.append(button);
+  });
+
+  // videos play while they are in view
+  document.querySelectorAll('.prose video').forEach(watch);
+</script>
+
+<style>
+  .prose {
+    margin-top: 44px;
+    font-size: 18px;
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--primary-text-color) 86%, var(--secondary-bg-color));
+  }
+
+  .prose > :global(* + *) {
+    margin-top: 1.1em;
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    color: var(--primary-text-color);
+  }
+
+  .prose :global(h2) {
+    margin-top: 2.4em;
+    font-size: 28px;
+  }
+
+  .prose :global(h3) {
+    margin-top: 1.9em;
+    font-size: 21px;
+  }
+
+  .prose :global(h2 + *),
+  .prose :global(h3 + *) {
+    margin-top: 0.7em;
+  }
+
+  .prose :global(a) {
+    color: var(--blend-3-theme-color);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--blend-3-theme-color) 55%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    background: var(--gradient-hover);
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: color 0.2s ease-out;
+  }
+
+  .prose :global(a:hover) {
+    color: transparent;
+  }
+
+  .prose :global(strong) {
+    font-weight: 600;
+    color: var(--primary-text-color);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.3em;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.45em;
+  }
+
+  .prose :global(li::marker) {
+    color: var(--blend-3-theme-color);
+  }
+
+  .prose :global(.contains-task-list) {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .prose :global(.task-list-item input) {
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    border: 1.5px solid color-mix(in srgb, var(--primary-text-color) 35%, transparent);
+    border-radius: 5px;
+    vertical-align: -2px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .prose :global(.task-list-item input:checked) {
+    border-color: transparent;
+    background: var(--blend-3-theme-color) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 12px no-repeat border-box;
+  }
+
+  .prose :global(:not(pre) > code),
+  .prose :global(kbd) {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: 0.84em var(--font-mono);
+    color: var(--primary-text-color);
+    background: var(--card);
+  }
+
+  .prose :global(kbd) {
+    border-bottom-width: 2px;
+  }
+
+  .prose :global(blockquote) {
+    padding-left: 18px;
+    border-left: 2px solid var(--blend-3-theme-color);
+    color: var(--muted);
+  }
+
+  .prose :global(:is(li, blockquote, .note) > p ~ *) {
+    margin-top: 0.6em;
+  }
+
+  /* a quote that opens the text: set larger, with who said it small below */
+  .prose > :global(blockquote:first-child) {
+    margin-bottom: 2.2em;
+    padding: 3px 0 3px 22px;
+  }
+
+  .prose > :global(blockquote:first-child > p:first-child) {
+    font: 500 24px/1.4 var(--font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: var(--primary-text-color);
+  }
+
+  .prose > :global(blockquote:first-child > p + p) {
+    margin-top: 12px;
+    font: 13px/1.5 var(--font-mono);
+  }
+
+  .prose > :global(blockquote:first-child > p + p em) {
+    font-style: normal;
+  }
+
+  .prose :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  /* the clip is for Safari, whose controls darken the whole box, past the round corners */
+  .prose :global(video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    clip-path: inset(0 round 12px);
+    background: var(--card);
+  }
+
+  .prose :global(video:fullscreen) {
+    border-radius: 0;
+    clip-path: none;
+  }
+
+  /* pictures on a line of their own, not higher than 760px, and what they show */
+  .prose :global(:is(figure img, figure video)) {
+    display: block;
+    max-width: min(100%, var(--ratio) * 760px);
+    margin-inline: auto;
+  }
+
+  .prose :global(figcaption) {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--muted);
+  }
+
+  /* several on a line are equally high */
+  .prose :global(.side-by-side) {
+    display: flex;
+    gap: 16px;
+  }
+
+  .prose :global(.side-by-side figure) {
+    flex: var(--ratio) 1 0%;
+    min-width: 0;
+  }
+
+  .prose :global(.side-by-side :is(img, video)) {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* one per theme */
+  :global(:root:not([data-theme='light'])) .prose :global([data-only='light']),
+  :global([data-theme='light']) .prose :global([data-only='dark']) {
+    display: none;
+  }
+
+  /* formulas: one in the text stays on one line; one on lines of its own scrolls when wide */
+  .prose :global(.katex) {
+    white-space: nowrap;
+  }
+
+  .prose :global(.katex-display) {
+    overflow: auto hidden;
+    /* room for the glyphs, which reach a little beyond the formula's box */
+    padding-block: 6px;
+    scrollbar-width: thin;
+  }
+
+  /* tables: a card, like the facts on the privacy page; wide ones scroll in it */
+  .prose :global(.table) {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    scrollbar-width: thin;
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .prose :global(:is(th, td)) {
+    padding: 11px 18px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose :global(td) {
+    border-top: 1px solid var(--line);
+  }
+
+  .prose :global(th) {
+    font: 13px/1.5 var(--font-mono);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* notes: a soft surface and an icon, each kind in its own colour */
+  .prose :global(.note) {
+    --tone: var(--blend-3-theme-color);
+    --ink: var(--tone);
+    --icon: url('../assets/icons/note.svg');
+    position: relative;
+    padding: 16px 20px 18px 54px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--tone) 11%, transparent);
+  }
+
+  .prose :global(.note.tip) {
+    --tone: var(--blend-4-theme-color);
+    --icon: url('../assets/icons/tip.svg');
+  }
+
+  .prose :global(.note.important) {
+    --tone: #8097dd;
+    --icon: url('../assets/icons/important.svg');
+  }
+
+  .prose :global(.note.warning) {
+    --tone: #d9a35b;
+    --icon: url('../assets/icons/warning.svg');
+  }
+
+  .prose :global(.note.caution) {
+    --tone: #dc7f70;
+    --icon: url('../assets/icons/caution.svg');
+  }
+
+  /* on the light background the label is darker, so it can be read */
+  :global([data-theme='light']) .prose :global(.note) {
+    --ink: color-mix(in srgb, var(--tone) 62%, var(--primary-text-color));
+  }
+
+  .prose :global(.note)::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    width: 20px;
+    height: 20px;
+    background: var(--ink);
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  .prose :global(.note > .label) {
+    font: 600 15px/1.6 var(--font-display);
+    color: var(--ink);
+  }
+
+  .prose :global(.note > .label + *) {
+    margin-top: 0.25em;
+  }
+
+  .prose :global(.note li::marker) {
+    color: var(--tone);
+  }
+
+  .prose :global(.footnotes) {
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 15.5px;
+    color: var(--muted);
+  }
+
+  .prose :global(.sr-only) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .prose :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* code blocks: dark in both themes, like a terminal */
+  .prose :global(pre) {
+    position: relative;
+    padding: 20px 22px;
+    overflow-x: auto;
+    border: 1px solid rgb(136 146 176 / 0.18);
+    border-radius: 14px;
+    font: 14px/1.7 var(--font-mono);
+    scrollbar-width: thin;
+  }
+
+  .prose :global(pre)::before {
+    content: attr(data-language);
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font: 11px var(--font-mono);
+    color: #636b82;
+  }
+
+  .prose :global(.code-copy) {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 3px 8px;
+    border: 1px solid rgb(136 146 176 / 0.25);
+    border-radius: 7px;
+    font: 11.5px var(--font-mono);
+    color: #c8ccd8;
+    background: #16171c;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .prose :global(pre:hover .code-copy),
+  .prose :global(.code-copy:focus-visible) {
+    opacity: 1;
+  }
+
+  @media (max-width: 560px) {
+    .prose {
+      font-size: 17px;
+    }
+
+    .prose > :global(blockquote:first-child) {
+      padding-left: 18px;
+    }
+
+    .prose > :global(blockquote:first-child > p:first-child) {
+      font-size: 21px;
+    }
+
+    .prose :global(.side-by-side) {
+      display: block;
+    }
+
+    .prose :global(.side-by-side figure + figure) {
+      margin-top: 20px;
+    }
+  }
+</style>

@@ -3,7 +3,8 @@
  * "On this page": the headings of a post, with a marker that glides to the
  * section you are reading. Clicking a heading jumps there and marks it right
  * away; the marker then stays on it until you scroll yourself. Only shown
- * when there are at least three headings.
+ * when there are at least three headings. A text in two languages has one
+ * for each.
  *   title: what stands over the list
  */
 const { headings = [], title = 'On this page' } = Astro.props;
@@ -29,8 +30,8 @@ const items = headings.filter((heading) => heading.depth === 2 || heading.depth 
 <script>
   import { spring } from '../lib/spring.js';
 
-  const toc = document.querySelector('.toc');
-  if (toc) {
+  // a text in two languages has a list for each (Words.astro); the hidden one waits
+  document.querySelectorAll('.toc').forEach((toc) => {
     const list = toc.querySelector('ol');
     const marker = toc.querySelector('.marker');
     const links = [...toc.querySelectorAll('a')];
@@ -59,6 +60,7 @@ const items = headings.filter((heading) => heading.depth === 2 || heading.depth 
 
     // reading position: the last heading above the upper third (the last one at the very bottom)
     const spy = () => {
+      if (!toc.getClientRects().length) return;
       const line = innerHeight * 0.35;
       let current = null;
       targets.forEach((heading, i) => {
@@ -97,8 +99,14 @@ const items = headings.filter((heading) => heading.depth === 2 || heading.depth 
     }, { passive: true });
     addEventListener('resize', () => active && motion.set(box(active)));
     document.fonts.ready.then(() => active && motion.set(box(active)));
+
+    // after a switch of language the list that shows now marks where the reader is
+    new MutationObserver(() => {
+      mark(null);
+      spy();
+    }).observe(document.documentElement, { attributeFilter: ['data-lang'] });
     spy();
-  }
+  });
 </script>
 
 <style>

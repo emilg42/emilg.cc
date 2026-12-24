@@ -3,7 +3,8 @@
  * The language key: a small key with the code of the language, EN or DE. D, E
  * and N stand in a row and the key shows two of them; a click moves the row by
  * one letter, so the E stays. On the legal pages it is a link to the same page
- * in the other language; elsewhere it does not switch the language yet.
+ * in the other language; elsewhere it switches the texts that come in both
+ * languages (see Words.astro), so far those of the start page's hero and about me.
  */
 import { getLegalAt } from '../lib/legal.js';
 
@@ -41,6 +42,8 @@ const props = other ? { href: `/${other.id}`, hreflang: other.data.lang } : { ty
       setTimeout(() => location.assign(button.href), calm.matches ? 0 : 200);
     }
     move();
+    // without a link, the texts on the page switch
+    if (!button.href) document.documentElement.dataset.lang = button.classList.contains('de') ? 'de' : 'en';
   });
 
   // coming back to a page the browser kept as it was left

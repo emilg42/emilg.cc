@@ -6,7 +6,7 @@
  * backgrounds (smooth in every browser): the fill on the padding box; the
  * line, the faint glow and the bright spot on the border box.
  */
-import { formatDate, isoDate, readingTime } from '../lib/projects.js';
+import { formatDate, readingTime } from '../lib/projects.js';
 
 const { entry, level = 2 } = Astro.props;
 const { title, description, date, tags, kind, draft } = entry.data;
@@ -15,7 +15,7 @@ const Heading = `h${level}`;
 
 <a class="post" href={`/projects/${entry.id}`} data-tags={tags.join('|').toLowerCase()}>
   <p class="meta">
-    <time datetime={isoDate(date)}>{formatDate(date)}</time>
+    <time datetime={date}>{formatDate(date)}</time>
     <span aria-hidden="true">·</span>
     <span>{readingTime(entry.body)} min read</span>
     {kind === 'article' && <span class="kind">article</span>}
